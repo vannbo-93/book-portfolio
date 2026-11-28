@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import mongoose from "mongoose";
+import mongoose, { type Model } from "mongoose";
 import { connectDB } from "../config/db.js";
 import { BACKUP_COLLECTIONS, BACKUP_VERSION } from "../lib/backup.js";
 
@@ -41,16 +41,17 @@ for (const [name, model] of Object.entries(BACKUP_COLLECTIONS)) {
   await model.deleteMany({});
   // نفس المعرّفات والتواريخ كما في النسخة (بلا فحص Mongoose: البيانات خرجت من القاعدة نفسها)
   if (docs.length)
-    await model.collection.insertMany(docs.map(revive) as never[]);
+    await model.collection.insertMany(
+      docs.map((doc) => revive(model, doc)) as never[],
+    );
   console.log(`✓ ${name}: restored ${docs.length}`);
 }
 await mongoose.disconnect();
 
-// JSON يحوّل المعرّفات والتواريخ إلى نصوص: نعيدها إلى أنواعها
-function revive(doc: unknown): unknown {
-  const d = { ...(doc as Record<string, unknown>) };
-  if (typeof d._id === "string") d._id = new mongoose.Types.ObjectId(d._id);
-  for (const k of ["createdAt", "updatedAt"])
-    if (typeof d[k] === "string") d[k] = new Date(d[k] as string);
-  return d;
+// JSON يحوّل المعرّفات والتواريخ إلى نصوص: نعيدها إلى أنواعها حسب نموذج كل قسم
+// (كل حقل Date أو ObjectId، مثل deletedAt في الكتب، لا _id والتواريخ الأساسية فقط).
+// castObject يحذف القيم null والحقول غير المعروفة، لذلك ندمج نتيجته فوق الأصل فلا يضيع شيء
+function revive(model: Model<any>, doc: unknown): unknown {
+  const d = doc as Record<string, unknown>;
+  return { ...d, ...model.castObject(d) };
 }

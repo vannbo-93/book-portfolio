@@ -6,7 +6,7 @@ import tseslint from "typescript-eslint";
 import { defineConfig, globalIgnores } from "eslint/config";
 
 export default defineConfig([
-  globalIgnores(["dist", "test-results", "playwright-report"]),
+  globalIgnores(["dist", "test-results", "playwright-report", "coverage"]),
   // اختبارات E2E ليست كود React: دالة use في Playwright ليست React Hook
   {
     files: ["e2e/**/*.ts", "playwright.config.ts"],

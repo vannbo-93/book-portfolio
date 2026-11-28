@@ -5,9 +5,7 @@
       "title": "Mountains",
       "year": 2025,
       "format": "standard",
-      "description": [
-        "Peaks, ridges and the quiet light above the clouds."
-      ],
+      "description": ["Peaks, ridges and the quiet light above the clouds."],
       "client": "Client Name",
       "services": "Cover & interior design",
       "location": "City, Country",
@@ -56,9 +54,7 @@
       "title": "Forests",
       "year": 2024,
       "format": "novel",
-      "description": [
-        "Paths, trunks and green shadows deep in the woods."
-      ],
+      "description": ["Paths, trunks and green shadows deep in the woods."],
       "client": "Client Name",
       "services": "Journal design",
       "location": "City, Country",
@@ -107,9 +103,7 @@
       "title": "Waters",
       "year": 2023,
       "format": "square",
-      "description": [
-        "Lakes, waterfalls and the edge of the sea."
-      ],
+      "description": ["Lakes, waterfalls and the edge of the sea."],
       "client": "Client Name",
       "services": "Ebook & digital PDF",
       "location": "City, Country",

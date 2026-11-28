@@ -11,12 +11,18 @@ export const scheduleSiteRebuild = () => {
   clearTimeout(timer);
   timer = setTimeout(async () => {
     try {
-      const res = await fetch(env.SITE_DEPLOY_HOOK!, { method: "POST", signal: AbortSignal.timeout(15_000) });
+      const res = await fetch(env.SITE_DEPLOY_HOOK!, {
+        method: "POST",
+        signal: AbortSignal.timeout(15_000),
+      });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       console.log("✓ Site rebuild requested");
     } catch (err) {
       // لا يؤثر على الكتاب المحفوظ: فقط المعاينة تبقى قديمة حتى البناء التالي
-      console.error("✗ Site rebuild request failed:", err instanceof Error ? err.message : err);
+      console.error(
+        "✗ Site rebuild request failed:",
+        err instanceof Error ? err.message : err,
+      );
     }
   }, DELAY_MS);
   // لا يمنع إيقاف الخادم أثناء الانتظار

@@ -6,7 +6,10 @@ import { autoBackupStatus, sendBackupEmail } from "../services/autoBackup.js";
 export const download: RequestHandler = async (_req, res) => {
   const backup = await buildBackup();
   const date = backup.exportedAt.slice(0, 10);
-  res.setHeader("Content-Disposition", `attachment; filename="site-backup-${date}.json"`);
+  res.setHeader(
+    "Content-Disposition",
+    `attachment; filename="site-backup-${date}.json"`,
+  );
   res.json(backup);
 };
 

@@ -19,7 +19,13 @@ export const BOOK_STATUSES = ["draft", "published"] as const;
 const bookSchema = new Schema(
   {
     // الجزء الأخير من الرابط: /books/mountains
-    slug: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    slug: {
+      type: String,
+      required: true,
+      unique: true,
+      lowercase: true,
+      trim: true,
+    },
     title: { type: String, required: true, trim: true },
     year: { type: Number, required: true },
     // مقاس الكتاب: يحدد شكل غلافه في قسم آخر الأعمال
@@ -39,7 +45,12 @@ const bookSchema = new Schema(
     // FRONTEND/src/data/categories.ts. الكتاب يمكن أن يكون في أكثر من تصنيف
     categories: { type: [String], default: [] },
     // draft: يراه الأدمن فقط. published: يظهر للزوار
-    status: { type: String, enum: BOOK_STATUSES, default: "draft", index: true },
+    status: {
+      type: String,
+      enum: BOOK_STATUSES,
+      default: "draft",
+      index: true,
+    },
     // سلة المحذوفات: تاريخ نقل الكتاب إلى السلة (null = ليس في السلة).
     // الكتاب في السلة مخفي عن الزوار وعن قائمة الكتب، وصوره باقية حتى يُحذف نهائيًا
     deletedAt: { type: Date, default: null, index: true },

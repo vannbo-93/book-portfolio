@@ -19,9 +19,15 @@ describe("app", () => {
   });
 
   it("allows CORS only from the frontend", async () => {
-    const ok = await request(app).get("/api/health").set("Origin", "http://localhost:5173");
-    expect(ok.headers["access-control-allow-origin"]).toBe("http://localhost:5173");
-    const bad = await request(app).get("/api/health").set("Origin", "https://evil.example");
+    const ok = await request(app)
+      .get("/api/health")
+      .set("Origin", "http://localhost:5173");
+    expect(ok.headers["access-control-allow-origin"]).toBe(
+      "http://localhost:5173",
+    );
+    const bad = await request(app)
+      .get("/api/health")
+      .set("Origin", "https://evil.example");
     expect(bad.headers["access-control-allow-origin"]).toBeUndefined();
   });
 });

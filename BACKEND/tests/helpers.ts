@@ -2,10 +2,16 @@ import request from "supertest";
 import app from "../src/app.js";
 import { Admin, hashPassword } from "../src/models/Admin.js";
 
-export const ADMIN = { email: "admin@example.com", password: "correct-horse-battery" };
+export const ADMIN = {
+  email: "admin@example.com",
+  password: "correct-horse-battery",
+};
 
 export const createAdmin = async () =>
-  Admin.create({ email: ADMIN.email, passwordHash: await hashPassword(ADMIN.password) });
+  Admin.create({
+    email: ADMIN.email,
+    passwordHash: await hashPassword(ADMIN.password),
+  });
 
 // عميل يحتفظ بكوكي الجلسة بعد تسجيل الدخول
 export const loggedInAgent = async () => {

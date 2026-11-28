@@ -23,13 +23,18 @@ const recipient = () => env.BACKUP_EMAIL || env.NOTIFY_EMAIL || "";
 export const autoBackupStatus = async () => {
   const state = await SystemState.findById(STATE_ID).lean();
   const lastAt = state?.at ?? null;
-  const enabled = Boolean(transporter && recipient() && env.BACKUP_EVERY_DAYS > 0);
+  const enabled = Boolean(
+    transporter && recipient() && env.BACKUP_EVERY_DAYS > 0,
+  );
   return {
     enabled,
     everyDays: env.BACKUP_EVERY_DAYS,
     to: recipient(),
     lastAt,
-    nextAt: enabled && lastAt ? new Date(new Date(lastAt).getTime() + env.BACKUP_EVERY_DAYS * DAY_MS) : null,
+    nextAt:
+      enabled && lastAt
+        ? new Date(new Date(lastAt).getTime() + env.BACKUP_EVERY_DAYS * DAY_MS)
+        : null,
     lastError: state?.error || "",
   };
 };
@@ -37,7 +42,10 @@ export const autoBackupStatus = async () => {
 // يرسل النسخة الآن. يرمي خطأ إن فشل (المسار اليدوي يعرضه للأدمن)
 export const sendBackupEmail = async () => {
   const to = recipient();
-  if (!transporter || !to) throw new Error("Email is not set up on the server (SMTP settings or BACKUP_EMAIL / NOTIFY_EMAIL)");
+  if (!transporter || !to)
+    throw new Error(
+      "Email is not set up on the server (SMTP settings or BACKUP_EMAIL / NOTIFY_EMAIL)",
+    );
 
   const backup = await buildBackup();
   const json = JSON.stringify(backup);
@@ -66,12 +74,28 @@ export const sendBackupEmail = async () => {
         "",
         `Next automatic backup in ${env.BACKUP_EVERY_DAYS} days.`,
       ].join("\n"),
-      attachments: tooBig ? [] : [{ filename: `site-backup-${date}.json`, content: json, contentType: "application/json" }],
+      attachments: tooBig
+        ? []
+        : [
+            {
+              filename: `site-backup-${date}.json`,
+              content: json,
+              contentType: "application/json",
+            },
+          ],
     });
-    await SystemState.findByIdAndUpdate(STATE_ID, { at: new Date(), error: "" }, { upsert: true });
+    await SystemState.findByIdAndUpdate(
+      STATE_ID,
+      { at: new Date(), error: "" },
+      { upsert: true },
+    );
   } catch (err) {
     const error = err instanceof Error ? err.message : String(err);
-    await SystemState.findByIdAndUpdate(STATE_ID, { error }, { upsert: true }).catch(() => {});
+    await SystemState.findByIdAndUpdate(
+      STATE_ID,
+      { error },
+      { upsert: true },
+    ).catch(() => {});
     throw err;
   }
   return { to, bytes, attached: !tooBig };
@@ -81,20 +105,32 @@ const checkAndSend = async () => {
   try {
     const status = await autoBackupStatus();
     if (!status.enabled) return;
-    const due = !status.lastAt || Date.now() - new Date(status.lastAt).getTime() >= status.everyDays * DAY_MS;
+    const due =
+      !status.lastAt ||
+      Date.now() - new Date(status.lastAt).getTime() >=
+        status.everyDays * DAY_MS;
     if (!due) return;
     const r = await sendBackupEmail();
-    console.log(`✓ Automatic backup emailed to ${r.to} (${Math.max(1, Math.round(r.bytes / 1024))} KB)`);
+    console.log(
+      `✓ Automatic backup emailed to ${r.to} (${Math.max(1, Math.round(r.bytes / 1024))} KB)`,
+    );
   } catch (err) {
     // يُعاد المحاولة في الفحص التالي (بعد 6 ساعات)
-    console.error("✗ Automatic backup failed:", err instanceof Error ? err.message : err);
+    console.error(
+      "✗ Automatic backup failed:",
+      err instanceof Error ? err.message : err,
+    );
   }
 };
 
 export const startAutoBackup = () => {
-  if (env.BACKUP_EVERY_DAYS === 0) return console.log("ℹ Automatic backups are off (BACKUP_EVERY_DAYS=0)");
-  if (!transporter || !recipient()) return console.log("ℹ Automatic backups are off (email is not set up)");
+  if (env.BACKUP_EVERY_DAYS === 0)
+    return console.log("ℹ Automatic backups are off (BACKUP_EVERY_DAYS=0)");
+  if (!transporter || !recipient())
+    return console.log("ℹ Automatic backups are off (email is not set up)");
   setTimeout(checkAndSend, FIRST_CHECK_MS).unref();
   setInterval(checkAndSend, CHECK_EVERY_MS).unref();
-  console.log(`✓ Automatic backup by email every ${env.BACKUP_EVERY_DAYS} days → ${recipient()}`);
+  console.log(
+    `✓ Automatic backup by email every ${env.BACKUP_EVERY_DAYS} days → ${recipient()}`,
+  );
 };

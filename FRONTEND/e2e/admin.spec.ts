@@ -14,11 +14,15 @@ test.describe("admin dashboard @desktop-only", () => {
 
   test("a wrong password shows an error", async ({ page }) => {
     await login(page, "wrong-password");
-    await expect(page.getByRole("alert")).toContainText(/invalid email or password/i);
+    await expect(page.getByRole("alert")).toContainText(
+      /invalid email or password/i,
+    );
     await expect(page).not.toHaveURL(/\/admin\/books/);
   });
 
-  test("admin creates and publishes a book, and visitors see it", async ({ page }) => {
+  test("admin creates and publishes a book, and visitors see it", async ({
+    page,
+  }) => {
     // رفع الصور يذهب إلى Cloudinary: نرد بدلًا منه بصورة وهمية (لا رفع حقيقي)
     await page.route(/\/api\/uploads/, (route) =>
       route.request().method() === "POST"
@@ -53,19 +57,29 @@ test.describe("admin dashboard @desktop-only", () => {
     await page
       .locator("section", { hasText: /^Cover/ })
       .locator('input[type="file"]')
-      .setInputFiles({ name: "cover.jpg", mimeType: "image/jpeg", buffer: Buffer.from("fake-jpeg") });
+      .setInputFiles({
+        name: "cover.jpg",
+        mimeType: "image/jpeg",
+        buffer: Buffer.from("fake-jpeg"),
+      });
     await page.getByRole("button", { name: "published", exact: true }).click();
     await page.getByRole("button", { name: "Save" }).click();
 
     await expect(page.getByRole("status")).toHaveText("Saved");
     // بعد النشر يظهر زر "View" الذي يفتح صفحة الكتاب في الموقع
-    await expect(page.getByRole("link", { name: "View ↗", exact: true })).toHaveAttribute("href", "/books/ocean-guide");
+    await expect(
+      page.getByRole("link", { name: "View ↗", exact: true }),
+    ).toHaveAttribute("href", "/books/ocean-guide");
 
     // الزائر يرى الكتاب الجديد فورًا
     await open(page, "/work");
-    await expect(page.locator("main").getByRole("heading", { level: 1 })).toContainText("[3]");
+    await expect(
+      page.locator("main").getByRole("heading", { level: 1 }),
+    ).toContainText("[3]");
     await open(page, "/books/ocean-guide");
-    await expect(page.getByRole("heading", { level: 1, name: "Ocean Guide" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Ocean Guide" }),
+    ).toBeVisible();
   });
 
   test("publishing without a cover is refused", async ({ page }) => {

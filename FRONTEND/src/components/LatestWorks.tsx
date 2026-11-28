@@ -110,7 +110,9 @@ const LatestWorks = ({
                   src={item.src}
                   // 2 أعمدة على الهاتف، 3 على المتوسطة، 5 على الكبيرة
                   srcSet={srcSet(item.src, GRID_WIDTHS)}
-                  sizes={"(min-width: 1024px) 20vw, (min-width: 640px) 33vw, 50vw"}
+                  sizes={
+                    "(min-width: 1024px) 20vw, (min-width: 640px) 33vw, 50vw"
+                  }
                   alt=""
                   loading="lazy"
                   decoding="async"

@@ -13,7 +13,8 @@ import { deviceOf, isBot, sourceOf } from "../lib/visitor.js";
 // يصل كنص (navigator.sendBeacon) لا JSON: طلب "بسيط" بلا طلب تمهيدي (preflight)، فلا يبطئ الموقع.
 
 // الصفحات المعروفة فقط (أي مسار آخر = "other"): لا يستطيع أحد ملء الإحصاءات بمسارات عشوائية
-const PAGE = /^\/(work|services|process|about|contact|books\/[a-z0-9-]{1,80})?$/;
+const PAGE =
+  /^\/(work|services|process|about|contact|books\/[a-z0-9-]{1,80})?$/;
 
 const trackSchema = z.object({
   p: z.string().max(200),
@@ -58,8 +59,14 @@ export const track: RequestHandler = async (req, res) => {
   if (!parsed.success) return;
   const { p, v, s, r, u } = parsed.data;
 
-  const path = p.split(/[?#]/)[0].replace(/(.)\/+$/, "$1").toLowerCase();
-  const inc: Record<string, number> = { views: 1, [`pages.${encodeKey(PAGE.test(path) ? path : "other")}`]: 1 };
+  const path = p
+    .split(/[?#]/)[0]
+    .replace(/(.)\/+$/, "$1")
+    .toLowerCase();
+  const inc: Record<string, number> = {
+    views: 1,
+    [`pages.${encodeKey(PAGE.test(path) ? path : "other")}`]: 1,
+  };
   if (v) {
     inc.visitors = 1;
     inc[`devices.${deviceOf(ua)}`] = 1;
@@ -85,7 +92,9 @@ export const track: RequestHandler = async (req, res) => {
 
 // ===== التقرير (للأدمن) =====
 
-const reportQuery = z.object({ days: z.coerce.number().int().min(1).max(365).default(30) });
+const reportQuery = z.object({
+  days: z.coerce.number().int().min(1).max(365).default(30),
+});
 
 const dayKey = (d: Date) => d.toISOString().slice(0, 10);
 const addDays = (d: Date, n: number) => new Date(d.getTime() + n * 86_400_000);
@@ -101,11 +110,19 @@ type Doc = {
   devices?: Record<string, number>;
 };
 
-const sumMaps = (docs: Doc[], field: "pages" | "sources" | "referrers" | "devices", top = 20) => {
+const sumMaps = (
+  docs: Doc[],
+  field: "pages" | "sources" | "referrers" | "devices",
+  top = 20,
+) => {
   const total = new Map<string, number>();
   for (const d of docs)
-    for (const [k, n] of Object.entries(d[field] ?? {})) total.set(decodeKey(k), (total.get(decodeKey(k)) ?? 0) + n);
-  return [...total].map(([key, count]) => ({ key, count })).sort((a, b) => b.count - a.count).slice(0, top);
+    for (const [k, n] of Object.entries(d[field] ?? {}))
+      total.set(decodeKey(k), (total.get(decodeKey(k)) ?? 0) + n);
+  return [...total]
+    .map(([key, count]) => ({ key, count }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, top);
 };
 
 const totals = (docs: Doc[]) => ({
@@ -120,14 +137,18 @@ export const report: RequestHandler = async (req, res) => {
   const end = new Date(`${today()}T00:00:00Z`);
   const start = addDays(end, -(days - 1));
   const prevStart = addDays(start, -days);
-  const between = (a: Date, b: Date) => ({ _id: { $gte: dayKey(a), $lte: dayKey(b) } });
+  const between = (a: Date, b: Date) => ({
+    _id: { $gte: dayKey(a), $lte: dayKey(b) },
+  });
 
   const [current, previous, messages, prevMessages, books] = await Promise.all([
     DailyStat.find(between(start, end)).lean<Doc[]>(),
     DailyStat.find(between(prevStart, addDays(start, -1))).lean<Doc[]>(),
     Message.countDocuments({ createdAt: { $gte: start } }),
     Message.countDocuments({ createdAt: { $gte: prevStart, $lt: start } }),
-    Book.find().select("slug title -_id").lean<{ slug: string; title: string }[]>(),
+    Book.find()
+      .select("slug title -_id")
+      .lean<{ slug: string; title: string }[]>(),
   ]);
 
   // كل الأيام في المدة، حتى التي بلا زيارات (صفر)، ليكون الرسم البياني متصلًا
@@ -135,7 +156,12 @@ export const report: RequestHandler = async (req, res) => {
   const series = Array.from({ length: days }, (_, i) => {
     const date = dayKey(addDays(start, i));
     const d = byDay.get(date);
-    return { date, views: d?.views ?? 0, visits: d?.visits ?? 0, visitors: d?.visitors ?? 0 };
+    return {
+      date,
+      views: d?.views ?? 0,
+      visits: d?.visits ?? 0,
+      visitors: d?.visitors ?? 0,
+    };
   });
 
   res.json({

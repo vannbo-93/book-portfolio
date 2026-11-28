@@ -83,7 +83,9 @@ const shortDate = (iso: string) =>
 const change = (now: number, before: number) => {
   if (!before) return null;
   const pct = Math.round(((now - before) / before) * 100);
-  return pct === 0 ? "Same as before" : `${pct > 0 ? "↑ +" : "↓ −"}${Math.abs(pct)}%`;
+  return pct === 0
+    ? "Same as before"
+    : `${pct > 0 ? "↑ +" : "↓ −"}${Math.abs(pct)}%`;
 };
 
 // أكثر من 90 يومًا: أعمدة أسبوعية بدل يومية (365 عمودًا رفيعًا جدًا لا تُقرأ).
@@ -286,8 +288,8 @@ const Analytics = () => {
 
       {totals.views === 0 && (
         <p className={`${CARD} mb-4 text-sm text-black/60`}>
-          No visits recorded in this period yet. Visits are counted from the
-          day this feature went live.
+          No visits recorded in this period yet. Visits are counted from the day
+          this feature went live.
         </p>
       )}
 

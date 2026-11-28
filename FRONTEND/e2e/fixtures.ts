@@ -29,5 +29,7 @@ export { expect };
 export const open = async (page: Page, path: string) => {
   await page.goto(path);
   await expect(page.getByText("Couldn’t load the site")).toHaveCount(0);
-  await expect(page.locator("[data-intro]")).toHaveCount(0, { timeout: 15_000 });
+  await expect(page.locator("[data-intro]")).toHaveCount(0, {
+    timeout: 15_000,
+  });
 };

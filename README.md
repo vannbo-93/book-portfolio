@@ -6,6 +6,8 @@ A full-stack portfolio website for a book designer, with a custom admin dashboar
 
 **[ussainisawi.com](https://ussainisawi.com)**
 
+[![Tests](https://github.com/vannbo-93/book-portfolio/actions/workflows/tests.yml/badge.svg)](https://github.com/vannbo-93/book-portfolio/actions/workflows/tests.yml)
+
 ![React](https://img.shields.io/badge/React_19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
@@ -77,6 +79,8 @@ The frontend and backend live in one repository and deploy as two separate servi
 | Media | Cloudinary (upload + on-the-fly transformations) |
 | Email | Nodemailer over SMTP |
 | Hosting | Render (Static Site + Web Service), MongoDB Atlas |
+| Testing | Vitest, Supertest, mongodb-memory-server, Playwright |
+| Code quality | Prettier, ESLint, TypeScript type checks, GitHub Actions |
 
 ## Project structure
 
@@ -169,6 +173,9 @@ The server validates every variable at startup and exits with a clear message if
 | FRONTEND | `npm run dev` | Start the Vite dev server |
 | FRONTEND | `npm run build` | Type-check, build to `dist/`, then pre-render pages and the sitemap |
 | FRONTEND | `npm run lint` | Run ESLint |
+| both | `npm test` | Run the unit and integration tests (Vitest) |
+| FRONTEND | `npm run e2e` | Run the end-to-end tests in a real browser (Playwright). It starts its own test API and site |
+| both | `npm run format` / `npm run format:check` | Format the code with Prettier, or only check it |
 
 ## Deployment
 
@@ -191,7 +198,7 @@ The static site needs these **Rewrite** rules (not Redirect), in this order, so 
 | `/contact` | `/contact/index.html` |
 | `/*` | `/index.html` |
 
-The static site also needs these **Headers** (Render → the Site service → Settings → Headers, path `/*`). Unlike the Content Security Policy, which the build adds to every page, these can only be sent by the host:
+The static site also needs these **HTTP Response Headers** (Render → the Site service → HTTP Response Headers → Add Rule, request path `/*`). Unlike the Content Security Policy, which the build adds to every page, these can only be sent by the host:
 
 | Name | Value |
 |---|---|
@@ -203,13 +210,35 @@ The static site also needs these **Headers** (Render → the Site service → Se
 
 `--include=dev` is needed because `NODE_ENV=production` would otherwise skip TypeScript during the build. Render's outbound IPs are allow-listed in MongoDB Atlas. Note that SMTP needs a paid Render instance, because free instances block outgoing mail ports.
 
+## Testing and quality
+
+Every change is tested automatically before it reaches the live site.
+
+| Level | Tool | Tests | What it covers |
+|---|---|---|---|
+| API integration | Vitest + Supertest, on a throwaway in-memory MongoDB | 91 | Login and sessions, admin-only access, books (create, publish, trash, restore), contact form, uploads, backup and restore, analytics, input validation, rate limits |
+| Frontend unit | Vitest | 20 | API client, image URL helpers, analytics tracker, slug formatting (including Arabic, French and symbols) |
+| End-to-end | Playwright, in a real Chromium on desktop and iPhone size | 17 | A visitor browses, filters and opens books, and sends a message. The admin logs in, adds a cover, publishes a book and sees it on the public site (the upload service is simulated) |
+
+- **Realistic and isolated.** The end-to-end tests run on the production build, against their own test API and database. They never touch the live site, real accounts or the internet, and every test starts from the same data.
+- **Strict.** A test fails on any JavaScript error in the page, or on anything the Content Security Policy blocks.
+- **Fake data only.** Tests use example emails, passwords and files. No real secret is needed to run them.
+- **Continuous integration.** GitHub Actions runs three jobs in parallel on every pull request and every push to `main`:
+  1. Backend: formatting, types and tests.
+  2. Frontend: formatting, types, lint and tests.
+  3. End-to-end tests, on desktop and mobile.
+- **Protected `main` branch.** Changes land only through pull requests, and only when all three jobs pass. Force pushes and branch deletion are blocked.
+- **Consistent code.** Prettier formats both apps with one shared config, and ESLint checks the React code. The one-time formatting commit is listed in `.git-blame-ignore-revs`, so `git blame` still shows who wrote each line.
+- **Dependencies** are checked with `npm audit`: 0 known vulnerabilities in both apps.
+
 ## Security
 
 - Admin password hashed with bcrypt, and the session stored in an httpOnly, secure, SameSite cookie.
 - Changing the password invalidates every other active session.
 - All admin routes are protected server-side. The `/admin` page itself holds no data.
 - Rate limits on login, the contact form and the analytics endpoint, plus a honeypot field against bots.
-- Request bodies validated with Zod. Uploads are restricted by file type and size and must live in the site's own Cloudinary folder.
+- Request bodies validated with Zod. Uploads are admin-only, limited in size, and checked against the file's real content (its signature bytes), not only its name or declared type. They must live in the site's own Cloudinary folder.
+- Backup files are ignored by git, so visitors' messages can never be committed to this public repository.
 - Helmet security headers, and CORS restricted to the site's domains.
 - The site's pages carry a Content Security Policy (added at build time in `FRONTEND/vite.config.ts`): scripts only from the site itself, images and video only from the site and Cloudinary, and requests only to the API. A new outside source must be added there first. The E2E tests run on the production build and fail on any blocked resource.
 - The host adds HSTS, anti-framing and referrer headers to the static site (see [Deployment](#deployment)).

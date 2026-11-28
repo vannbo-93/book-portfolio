@@ -1,8 +1,21 @@
 import { Router } from "express";
-import { create, listAll, remove, reorder, update } from "../controllers/content.js";
-import { getPublic as getSettings, update as updateSettings } from "../controllers/settings.js";
+import {
+  create,
+  listAll,
+  remove,
+  reorder,
+  update,
+} from "../controllers/content.js";
+import {
+  getPublic as getSettings,
+  update as updateSettings,
+} from "../controllers/settings.js";
 import { requireAuth } from "../middleware/auth.js";
-import { download as downloadBackup, emailNow as emailBackup, status as backupStatus } from "../controllers/backup.js";
+import {
+  download as downloadBackup,
+  emailNow as emailBackup,
+  status as backupStatus,
+} from "../controllers/backup.js";
 
 // للأدمن فقط: إدارة المحتوى والإعدادات
 const router = Router();

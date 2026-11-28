@@ -21,12 +21,17 @@ beforeEach(async () => {
 });
 
 const newBook = (extra: Record<string, unknown> = {}) =>
-  agent.post("/api/admin/books").send({ title: "The Silent Sea", year: 2024, ...extra });
+  agent
+    .post("/api/admin/books")
+    .send({ title: "The Silent Sea", year: 2024, ...extra });
 
 describe("admin books", () => {
   it("requires login", async () => {
     await request(app).get("/api/admin/books").expect(401);
-    await request(app).post("/api/admin/books").send({ title: "x", year: 2024 }).expect(401);
+    await request(app)
+      .post("/api/admin/books")
+      .send({ title: "x", year: 2024 })
+      .expect(401);
   });
 
   it("creates a draft with defaults and a slug from the title", async () => {
@@ -43,7 +48,10 @@ describe("admin books", () => {
   });
 
   it("splits a description into paragraphs and removes duplicate categories", async () => {
-    const res = await newBook({ description: "First.\n\nSecond.\n\n  ", categories: ["Journals", "journals"] }).expect(201);
+    const res = await newBook({
+      description: "First.\n\nSecond.\n\n  ",
+      categories: ["Journals", "journals"],
+    }).expect(201);
     expect(res.body.book.description).toEqual(["First.", "Second."]);
     expect(res.body.book.categories).toEqual(["journals"]);
   });
@@ -54,7 +62,9 @@ describe("admin books", () => {
     await newBook({ slug: "Bad Slug!" }).expect(400);
     await newBook({ title: "كتاب" }).expect(400); // لا يمكن بناء slug من العنوان
     // صورة من خارج مجلد الموقع مرفوضة
-    await newBook({ cover: { ...image("c"), publicId: "someone-else/c" } }).expect(400);
+    await newBook({
+      cover: { ...image("c"), publicId: "someone-else/c" },
+    }).expect(400);
   });
 
   it("refuses to publish a book without a cover", async () => {
@@ -68,8 +78,14 @@ describe("admin books", () => {
   });
 
   it("deletes removed images from storage after an update", async () => {
-    const { body } = await newBook({ cover: image("cover"), spreads: [image("s1"), image("s2")] }).expect(201);
-    await agent.patch(`/api/admin/books/${body.book._id}`).send({ spreads: [image("s2")] }).expect(200);
+    const { body } = await newBook({
+      cover: image("cover"),
+      spreads: [image("s1"), image("s2")],
+    }).expect(201);
+    await agent
+      .patch(`/api/admin/books/${body.book._id}`)
+      .send({ spreads: [image("s2")] })
+      .expect(200);
     expect(deleteMediaMany).toHaveBeenCalledWith(["book-portfolio/s1"]);
   });
 
@@ -82,8 +98,13 @@ describe("admin books", () => {
 
     await agent.delete(`/api/admin/books/${id}`).expect(200);
     expect((await agent.get("/api/admin/books")).body.books).toHaveLength(0);
-    expect((await agent.get("/api/admin/books/trash")).body.books).toHaveLength(1);
-    await agent.patch(`/api/admin/books/${id}`).send({ title: "x" }).expect(400);
+    expect((await agent.get("/api/admin/books/trash")).body.books).toHaveLength(
+      1,
+    );
+    await agent
+      .patch(`/api/admin/books/${id}`)
+      .send({ title: "x" })
+      .expect(400);
 
     await agent.post(`/api/admin/books/${id}/restore`).expect(200);
     expect((await agent.get("/api/admin/books")).body.books).toHaveLength(1);
@@ -97,24 +118,45 @@ describe("admin books", () => {
   it("reorders books", async () => {
     const a = (await newBook({ title: "A" })).body.book._id;
     const b = (await newBook({ title: "B" })).body.book._id;
-    await agent.put("/api/admin/books/order").send({ ids: [b, a] }).expect(200);
-    const titles = (await agent.get("/api/admin/books")).body.books.map((x: { title: string }) => x.title);
+    await agent
+      .put("/api/admin/books/order")
+      .send({ ids: [b, a] })
+      .expect(200);
+    const titles = (await agent.get("/api/admin/books")).body.books.map(
+      (x: { title: string }) => x.title,
+    );
     expect(titles).toEqual(["B", "A"]);
 
-    await agent.put("/api/admin/books/order").send({ ids: [a, a] }).expect(400);
-    await agent.put("/api/admin/books/order").send({ ids: [a, "0".repeat(24)] }).expect(400);
+    await agent
+      .put("/api/admin/books/order")
+      .send({ ids: [a, a] })
+      .expect(400);
+    await agent
+      .put("/api/admin/books/order")
+      .send({ ids: [a, "0".repeat(24)] })
+      .expect(400);
   });
 });
 
 describe("public books", () => {
   it("shows only published books that are not in the trash", async () => {
-    const pub = (await newBook({ title: "Public", cover: image("p"), status: "published" })).body.book;
+    const pub = (
+      await newBook({ title: "Public", cover: image("p"), status: "published" })
+    ).body.book;
     await newBook({ title: "Draft" });
-    const trashed = (await newBook({ title: "Trashed", cover: image("t"), status: "published" })).body.book;
+    const trashed = (
+      await newBook({
+        title: "Trashed",
+        cover: image("t"),
+        status: "published",
+      })
+    ).body.book;
     await agent.delete(`/api/admin/books/${trashed._id}`).expect(200);
 
     const list = await request(app).get("/api/books").expect(200);
-    expect(list.body.books.map((b: { title: string }) => b.title)).toEqual(["Public"]);
+    expect(list.body.books.map((b: { title: string }) => b.title)).toEqual([
+      "Public",
+    ]);
     expect(list.body.books[0].status).toBeUndefined();
 
     await request(app).get(`/api/books/${pub.slug}`).expect(200);

@@ -208,9 +208,7 @@ const fanPreload = (books, settings) => {
   const urls = chosen.length
     ? chosen
     : (books ?? []).map((b) => b.cover?.url).filter(Boolean);
-  return urls
-    .slice(0, 2)
-    .map((url) => responsive(url, FAN_WIDTHS, FAN_SIZES));
+  return urls.slice(0, 2).map((url) => responsive(url, FAN_WIDTHS, FAN_SIZES));
 };
 
 const bookPage = (book) => {

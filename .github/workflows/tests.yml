@@ -1,7 +1,7 @@
 # تشغيل كل الاختبارات تلقائيًا على GitHub: مع كل طلب دمج (PR)، ومع كل رفع إلى main.
 # ثلاث مهام تعمل في نفس الوقت على خادم Ubuntu من GitHub:
-#   backend:  فحص الأنواع + اختبارات الخادم (Vitest + MongoDB مؤقتة)
-#   frontend: فحص الأنواع + ESLint + اختبارات الواجهة
+#   backend:  التنسيق (Prettier) + فحص الأنواع + اختبارات الخادم (Vitest + MongoDB مؤقتة)
+#   frontend: التنسيق (Prettier) + فحص الأنواع + ESLint + اختبارات الواجهة
 #   e2e:      Playwright في متصفح حقيقي (كمبيوتر وهاتف). إن فشل: التقرير يُحفظ للتنزيل
 # لا تحتاج أي أسرار (secrets): الاختبارات تستعمل قيمًا تجريبية فقط، لا .env الحقيقي.
 name: Tests
@@ -29,7 +29,7 @@ env:
 
 jobs:
   backend:
-    name: Backend (types + tests)
+    name: Backend (format + types + tests)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -48,11 +48,13 @@ jobs:
           path: ~/.cache/mongodb-binaries
           key: mongodb-binaries-${{ runner.os }}-${{ hashFiles('BACKEND/package-lock.json') }}
       - run: npm ci
+      # كود غير منسّق = فشل. الحل على جهازك: npm run format
+      - run: npm run format:check
       - run: npx tsc --noEmit
       - run: npm test
 
   frontend:
-    name: Frontend (types + lint + tests)
+    name: Frontend (format + types + lint + tests)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -66,6 +68,7 @@ jobs:
           cache: npm
           cache-dependency-path: FRONTEND/package-lock.json
       - run: npm ci
+      - run: npm run format:check
       - run: npx tsc -b
       - run: npm run lint
       - run: npm test

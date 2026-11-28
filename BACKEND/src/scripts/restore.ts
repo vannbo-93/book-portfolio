@@ -26,9 +26,12 @@ if (backup.version !== BACKUP_VERSION || !backup.data) {
 }
 
 console.log(`Backup from ${backup.exportedAt}:`);
-for (const name of Object.keys(BACKUP_COLLECTIONS)) console.log(`  ${name}: ${backup.data[name]?.length ?? 0}`);
+for (const name of Object.keys(BACKUP_COLLECTIONS))
+  console.log(`  ${name}: ${backup.data[name]?.length ?? 0}`);
 if (!confirmed) {
-  console.log("\nNothing changed. Add --yes to replace the current content with this backup.");
+  console.log(
+    "\nNothing changed. Add --yes to replace the current content with this backup.",
+  );
   process.exit(0);
 }
 
@@ -37,7 +40,8 @@ for (const [name, model] of Object.entries(BACKUP_COLLECTIONS)) {
   const docs = backup.data[name] ?? [];
   await model.deleteMany({});
   // نفس المعرّفات والتواريخ كما في النسخة (بلا فحص Mongoose: البيانات خرجت من القاعدة نفسها)
-  if (docs.length) await model.collection.insertMany(docs.map(revive) as never[]);
+  if (docs.length)
+    await model.collection.insertMany(docs.map(revive) as never[]);
   console.log(`✓ ${name}: restored ${docs.length}`);
 }
 await mongoose.disconnect();
@@ -46,6 +50,7 @@ await mongoose.disconnect();
 function revive(doc: unknown): unknown {
   const d = { ...(doc as Record<string, unknown>) };
   if (typeof d._id === "string") d._id = new mongoose.Types.ObjectId(d._id);
-  for (const k of ["createdAt", "updatedAt"]) if (typeof d[k] === "string") d[k] = new Date(d[k] as string);
+  for (const k of ["createdAt", "updatedAt"])
+    if (typeof d[k] === "string") d[k] = new Date(d[k] as string);
   return d;
 }

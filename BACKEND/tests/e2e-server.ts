@@ -52,7 +52,10 @@ const cover = (name: string) => ({
 
 const seed = async () => {
   await mongoose.connection.dropDatabase();
-  await Admin.create({ email: ADMIN.email, passwordHash: await hashPassword(ADMIN.password) });
+  await Admin.create({
+    email: ADMIN.email,
+    passwordHash: await hashPassword(ADMIN.password),
+  });
   await Book.create([
     {
       slug: "blue-journal",
@@ -75,7 +78,13 @@ const seed = async () => {
       status: "published",
       order: 1,
     },
-    { slug: "secret-draft", title: "Secret Draft", year: 2026, status: "draft", order: 2 },
+    {
+      slug: "secret-draft",
+      title: "Secret Draft",
+      year: 2026,
+      status: "draft",
+      order: 2,
+    },
   ]);
 };
 
@@ -89,7 +98,9 @@ server.post("/__e2e/reset", async (_req, res) => {
 });
 server.use(app);
 
-const http = server.listen(E2E_PORT, () => console.log(`✓ E2E API on http://localhost:${E2E_PORT}`));
+const http = server.listen(E2E_PORT, () =>
+  console.log(`✓ E2E API on http://localhost:${E2E_PORT}`),
+);
 
 // إيقاف نظيف: إغلاق الخادم ثم قاعدة البيانات المؤقتة
 const stop = async () => {

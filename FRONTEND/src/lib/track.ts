@@ -50,7 +50,9 @@ export const trackPageView = (path: string) => {
     // الموقع السابق ومصدر الحملة: في أول صفحة من الزيارة فقط
     r: newSession ? document.referrer || undefined : undefined,
     u: newSession
-      ? new URLSearchParams(window.location.search).get("utm_source")?.slice(0, 60) || undefined
+      ? new URLSearchParams(window.location.search)
+          .get("utm_source")
+          ?.slice(0, 60) || undefined
       : undefined,
   });
   const url = `${API_URL}/api/track`;
@@ -60,5 +62,10 @@ export const trackPageView = (path: string) => {
   } catch {
     // نجرب fetch
   }
-  void fetch(url, { method: "POST", body, keepalive: true, mode: "no-cors" }).catch(() => {});
+  void fetch(url, {
+    method: "POST",
+    body,
+    keepalive: true,
+    mode: "no-cors",
+  }).catch(() => {});
 };

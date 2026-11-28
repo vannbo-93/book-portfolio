@@ -10,7 +10,9 @@ describe("slugify", () => {
     expect(slugify("  Résumé — 2024  ")).toBe("resume-2024");
   });
   it("removes French accents", () => {
-    expect(slugify("Crème brûlée à la française")).toBe("creme-brulee-a-la-francaise");
+    expect(slugify("Crème brûlée à la française")).toBe(
+      "creme-brulee-a-la-francaise",
+    );
     expect(slugify("Ça va? Où est l'hôtel")).toBe("ca-va-ou-est-l-hotel");
     expect(slugify("Noël")).toBe("noel");
   });
@@ -24,7 +26,11 @@ describe("slugify", () => {
     expect(slugify("دليل Guide 2024")).toBe("guide-2024");
   });
   it("is limited to 80 characters and always matches SLUG_PATTERN", () => {
-    for (const title of ["word ".repeat(40), `! ${"word ".repeat(40)}`, `${"x".repeat(79)} y`]) {
+    for (const title of [
+      "word ".repeat(40),
+      `! ${"word ".repeat(40)}`,
+      `${"x".repeat(79)} y`,
+    ]) {
       const slug = slugify(title);
       expect(slug.length).toBeLessThanOrEqual(80);
       expect(slug).toMatch(SLUG_PATTERN);
@@ -37,21 +43,41 @@ describe("slugify", () => {
   // والفرق الوحيد المسموح هو حذف الشرطة الأخيرة التي كانت تجعل الـ slug غير صالح
   it("gives the same slugs as before, except the broken trailing dash", () => {
     const legacy = (t: string) =>
-      t.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
-    const words = ["a", "book", "the", "sea", "résumé", "!", "&", "كتاب", "2024", "x"];
+      t
+        .normalize("NFKD")
+        .replace(/[̀-ͯ]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 80);
+    const words = [
+      "a",
+      "book",
+      "the",
+      "sea",
+      "résumé",
+      "!",
+      "&",
+      "كتاب",
+      "2024",
+      "x",
+    ];
     let seed = 1;
     const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647; // ثابت: نفس العناوين كل مرة
     for (let i = 0; i < 5000; i++) {
       const count = 1 + Math.floor(random() * 45);
-      const title = Array.from({ length: count }, () => words[Math.floor(random() * words.length)]).join(random() < 0.8 ? " " : "");
+      const title = Array.from(
+        { length: count },
+        () => words[Math.floor(random() * words.length)],
+      ).join(random() < 0.8 ? " " : "");
       expect(slugify(title), title).toBe(legacy(title).replace(/-+$/, ""));
     }
   });
 });
 
 describe("visitor", () => {
-  const iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148";
+  const iphone =
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148";
   const own = ["ussainisawi.com"];
 
   it("detects bots and empty user agents", () => {
@@ -64,23 +90,55 @@ describe("visitor", () => {
   it("classifies devices", () => {
     expect(deviceOf(iphone)).toBe("mobile");
     expect(deviceOf("Mozilla/5.0 (iPad; CPU OS 17_0)")).toBe("tablet");
-    expect(deviceOf("Mozilla/5.0 (Windows NT 10.0; Win64; x64)")).toBe("desktop");
+    expect(deviceOf("Mozilla/5.0 (Windows NT 10.0; Win64; x64)")).toBe(
+      "desktop",
+    );
   });
 
   it("finds the traffic source", () => {
     expect(sourceOf("", "", "ig", own)).toEqual({ source: "instagram" });
-    expect(sourceOf(`${iphone} Instagram 300.0`, "", "", own)).toEqual({ source: "instagram" });
-    expect(sourceOf("", "www.google.com", "", own)).toEqual({ source: "google" });
-    expect(sourceOf("", "www.ussainisawi.com", "", own)).toEqual({ source: "direct" });
+    expect(sourceOf(`${iphone} Instagram 300.0`, "", "", own)).toEqual({
+      source: "instagram",
+    });
+    expect(sourceOf("", "www.google.com", "", own)).toEqual({
+      source: "google",
+    });
+    expect(sourceOf("", "www.ussainisawi.com", "", own)).toEqual({
+      source: "direct",
+    });
     expect(sourceOf("", "", "", own)).toEqual({ source: "direct" });
-    expect(sourceOf("", "blog.example.org", "", own)).toEqual({ source: "other websites", referrer: "blog.example.org" });
+    expect(sourceOf("", "blog.example.org", "", own)).toEqual({
+      source: "other websites",
+      referrer: "blog.example.org",
+    });
   });
 });
 
 describe("isCmykJpeg", () => {
   // رأس JPEG صغير: SOI ثم مقطع SOF0 بعدد قنوات محدد
   const jpeg = (channels: number) =>
-    Buffer.from([0xff, 0xd8, 0xff, 0xc0, 0x00, 0x11, 0x08, 0x00, 0x10, 0x00, 0x10, channels, 0, 0, 0, 0, 0, 0, 0, 0]);
+    Buffer.from([
+      0xff,
+      0xd8,
+      0xff,
+      0xc0,
+      0x00,
+      0x11,
+      0x08,
+      0x00,
+      0x10,
+      0x00,
+      0x10,
+      channels,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+    ]);
 
   it("detects CMYK (4 channels) and ignores RGB", () => {
     expect(isCmykJpeg(jpeg(4))).toBe(true);

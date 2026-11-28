@@ -12,9 +12,16 @@ const schema = z.object({
   CLIENT_URL: z
     .string()
     .default("http://localhost:5173")
-    .transform((v) => v.split(",").map((s) => s.trim().replace(/\/$/, "")).filter(Boolean))
+    .transform((v) =>
+      v
+        .split(",")
+        .map((s) => s.trim().replace(/\/$/, ""))
+        .filter(Boolean),
+    )
     .pipe(z.array(z.url()).min(1)),
-  NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
+  NODE_ENV: z
+    .enum(["development", "production", "test"])
+    .default("development"),
   // مفتاح توقيع جلسات الأدمن: نص عشوائي طويل وسري (32 حرفًا على الأقل). من يعرفه يستطيع انتحال الأدمن
   JWT_SECRET: z.string().min(32, "JWT_SECRET must be at least 32 characters"),
   // مدة الجلسة قبل أن يُطلب تسجيل الدخول من جديد (بالأيام)
@@ -45,7 +52,8 @@ const schema = z.object({
 const parsed = schema.safeParse(process.env);
 if (!parsed.success) {
   console.error("✗ Invalid environment variables:");
-  for (const issue of parsed.error.issues) console.error(`  - ${issue.path.join(".")}: ${issue.message}`);
+  for (const issue of parsed.error.issues)
+    console.error(`  - ${issue.path.join(".")}: ${issue.message}`);
   process.exit(1);
 }
 

@@ -41,11 +41,9 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
   }
   // قيمة مكررة في حقل فريد (مثل slug موجود مسبقًا)
   if (err?.code === 11000) {
-    res
-      .status(409)
-      .json({
-        message: `Already exists: ${Object.keys(err.keyValue ?? {}).join(", ")}`,
-      });
+    res.status(409).json({
+      message: `Already exists: ${Object.keys(err.keyValue ?? {}).join(", ")}`,
+    });
     return;
   }
   // مشكلة في الملف المرفوع (حجم كبير، عدد كبير من الملفات...)

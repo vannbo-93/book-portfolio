@@ -18,6 +18,11 @@ const trackLimiter = rateLimit({
 
 const router = Router();
 // الجسم نص قصير (sendBeacon يرسل text/plain)
-router.post("/", trackLimiter, express.text({ type: "*/*", limit: "2kb" }), track);
+router.post(
+  "/",
+  trackLimiter,
+  express.text({ type: "*/*", limit: "2kb" }),
+  track,
+);
 
 export default router;

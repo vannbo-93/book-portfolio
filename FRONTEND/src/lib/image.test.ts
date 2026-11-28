@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { resized, sized, srcSet, videoPoster, videoSized } from "./image";
 
-const cloud = "https://res.cloudinary.com/demo/image/upload/v1/book-portfolio/cover.jpg";
-const video = "https://res.cloudinary.com/demo/video/upload/v1/book-portfolio/reel.mov";
+const cloud =
+  "https://res.cloudinary.com/demo/image/upload/v1/book-portfolio/cover.jpg";
+const video =
+  "https://res.cloudinary.com/demo/video/upload/v1/book-portfolio/reel.mov";
 
 describe("image helpers", () => {
   it("asks Cloudinary for the right width and format", () => {
@@ -17,9 +19,9 @@ describe("image helpers", () => {
   });
 
   it("resizes Unsplash images with their own parameters", () => {
-    expect(sized("https://images.unsplash.com/photo?w=2000&h=3000&q=80", 600)).toBe(
-      "https://images.unsplash.com/photo?w=600&q=80",
-    );
+    expect(
+      sized("https://images.unsplash.com/photo?w=2000&h=3000&q=80", 600),
+    ).toBe("https://images.unsplash.com/photo?w=600&q=80");
   });
 
   it("changes the width of an already sized image instead of adding a second transform", () => {
@@ -27,7 +29,9 @@ describe("image helpers", () => {
   });
 
   it("builds a srcset with every width", () => {
-    expect(srcSet(cloud, [200, 400])).toBe(`${sized(cloud, 200)} 200w, ${sized(cloud, 400)} 400w`);
+    expect(srcSet(cloud, [200, 400])).toBe(
+      `${sized(cloud, 200)} 200w, ${sized(cloud, 400)} 400w`,
+    );
   });
 
   it("converts videos to a light MP4 and makes a poster", () => {

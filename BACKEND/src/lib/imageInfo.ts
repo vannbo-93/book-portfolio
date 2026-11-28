@@ -4,7 +4,8 @@
 // PNG وWebP وAVIF لا تدعم CMYK أصلًا، فلا حاجة لفحصها.
 
 // مقاطع SOF في JPEG (C0–CF ما عدا C4 و C8 و CC)
-const isSof = (m: number) => m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc;
+const isSof = (m: number) =>
+  m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc;
 
 export const isCmykJpeg = (buf: Buffer): boolean => {
   if (buf.length < 4 || buf[0] !== 0xff || buf[1] !== 0xd8) return false; // ليس JPEG

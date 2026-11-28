@@ -1,0 +1,9 @@
+# ملفات لا يغيّرها Prettier
+# يولّدها npm
+package-lock.json
+# نصوص الشرح: تنسيقها اختيار شخصي
+*.md
+# ناتج البناء والاختبارات
+dist
+test-results
+playwright-report

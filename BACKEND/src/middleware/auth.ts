@@ -27,9 +27,13 @@ export const cookieOptions = (): CookieOptions => ({
 });
 
 export const signToken = (id: string, email: string, sessionVersion: number) =>
-  jwt.sign({ sub: id, email, v: sessionVersion } satisfies TokenPayload, env.JWT_SECRET, {
-    expiresIn: `${env.SESSION_DAYS}d`,
-  });
+  jwt.sign(
+    { sub: id, email, v: sessionVersion } satisfies TokenPayload,
+    env.JWT_SECRET,
+    {
+      expiresIn: `${env.SESSION_DAYS}d`,
+    },
+  );
 
 // يحمي المسارات: بدون جلسة صالحة → 401
 // الجلسة صالحة إن كان توقيعها سليمًا، والأدمن ما زال موجودًا،
@@ -43,7 +47,9 @@ export const requireAuth: RequestHandler = async (req, _res, next) => {
   } catch {
     throw new AppError(401, "Session expired, please log in again");
   }
-  const admin = await Admin.findById(payload.sub).select("email sessionVersion").lean();
+  const admin = await Admin.findById(payload.sub)
+    .select("email sessionVersion")
+    .lean();
   if (!admin || (admin.sessionVersion ?? 0) !== (payload.v ?? 0)) {
     throw new AppError(401, "Session expired, please log in again");
   }

@@ -17,7 +17,11 @@ export const login: RequestHandler = async (req, res) => {
   if (!admin || !(await checkPassword(password, admin.passwordHash))) {
     throw new AppError(401, "Invalid email or password");
   }
-  res.cookie(COOKIE_NAME, signToken(admin.id, admin.email, admin.sessionVersion ?? 0), cookieOptions());
+  res.cookie(
+    COOKIE_NAME,
+    signToken(admin.id, admin.email, admin.sessionVersion ?? 0),
+    cookieOptions(),
+  );
   res.json({ admin: { id: admin.id, email: admin.email } });
 };
 
@@ -49,6 +53,10 @@ export const changePassword: RequestHandler = async (req, res) => {
   admin.passwordHash = await hashPassword(newPassword);
   admin.sessionVersion = (admin.sessionVersion ?? 0) + 1;
   await admin.save();
-  res.cookie(COOKIE_NAME, signToken(admin.id, admin.email, admin.sessionVersion), cookieOptions());
+  res.cookie(
+    COOKIE_NAME,
+    signToken(admin.id, admin.email, admin.sessionVersion),
+    cookieOptions(),
+  );
   res.json({ ok: true });
 };

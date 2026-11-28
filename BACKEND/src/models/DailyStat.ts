@@ -27,5 +27,6 @@ const dailyStatSchema = new Schema(
 
 export const DailyStat = model("DailyStat", dailyStatSchema);
 
-export const encodeKey = (key: string) => key.replace(/%/g, "%25").replace(/\./g, "%2E").replace(/^\$/, "%24");
+export const encodeKey = (key: string) =>
+  key.replace(/%/g, "%25").replace(/\./g, "%2E").replace(/^\$/, "%24");
 export const decodeKey = (key: string) => decodeURIComponent(key);

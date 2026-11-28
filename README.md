@@ -191,6 +191,16 @@ The static site needs these **Rewrite** rules (not Redirect), in this order, so 
 | `/contact` | `/contact/index.html` |
 | `/*` | `/index.html` |
 
+The static site also needs these **Headers** (Render → the Site service → Settings → Headers, path `/*`). Unlike the Content Security Policy, which the build adds to every page, these can only be sent by the host:
+
+| Name | Value |
+|---|---|
+| `Strict-Transport-Security` | `max-age=31536000; includeSubDomains` |
+| `X-Frame-Options` | `DENY` |
+| `Content-Security-Policy` | `frame-ancestors 'none'` |
+| `Referrer-Policy` | `strict-origin-when-cross-origin` |
+| `Permissions-Policy` | `camera=(), microphone=(), geolocation=()` |
+
 `--include=dev` is needed because `NODE_ENV=production` would otherwise skip TypeScript during the build. Render's outbound IPs are allow-listed in MongoDB Atlas. Note that SMTP needs a paid Render instance, because free instances block outgoing mail ports.
 
 ## Security
@@ -201,6 +211,8 @@ The static site needs these **Rewrite** rules (not Redirect), in this order, so 
 - Rate limits on login, the contact form and the analytics endpoint, plus a honeypot field against bots.
 - Request bodies validated with Zod. Uploads are restricted by file type and size and must live in the site's own Cloudinary folder.
 - Helmet security headers, and CORS restricted to the site's domains.
+- The site's pages carry a Content Security Policy (added at build time in `FRONTEND/vite.config.ts`): scripts only from the site itself, images and video only from the site and Cloudinary, and requests only to the API. A new outside source must be added there first. The E2E tests run on the production build and fail on any blocked resource.
+- The host adds HSTS, anti-framing and referrer headers to the static site (see [Deployment](#deployment)).
 
 ## Credits
 

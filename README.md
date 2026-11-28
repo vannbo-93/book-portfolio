@@ -79,7 +79,7 @@ The frontend and backend live in one repository and deploy as two separate servi
 | Media | Cloudinary (upload + on-the-fly transformations) |
 | Email | Nodemailer over SMTP |
 | Hosting | Render (Static Site + Web Service), MongoDB Atlas |
-| Testing | Vitest, Supertest, mongodb-memory-server, Playwright |
+| Testing | Vitest, Supertest, mongodb-memory-server, Testing Library, MSW, Playwright |
 | Code quality | Prettier, ESLint, TypeScript type checks, GitHub Actions |
 
 ## Project structure
@@ -174,6 +174,7 @@ The server validates every variable at startup and exits with a clear message if
 | FRONTEND | `npm run build` | Type-check, build to `dist/`, then pre-render pages and the sitemap |
 | FRONTEND | `npm run lint` | Run ESLint |
 | both | `npm test` | Run the unit and integration tests (Vitest) |
+| FRONTEND | `npm run coverage` | Run the frontend tests with a coverage report (`coverage/index.html`) |
 | FRONTEND | `npm run e2e` | Run the end-to-end tests in a real browser (Playwright). It starts its own test API and site |
 | both | `npm run format` / `npm run format:check` | Format the code with Prettier, or only check it |
 
@@ -217,7 +218,8 @@ Every change is tested automatically before it reaches the live site.
 | Level | Tool | Tests | What it covers |
 |---|---|---|---|
 | API integration | Vitest + Supertest, on a throwaway in-memory MongoDB | 91 | Login and sessions, admin-only access, books (create, publish, trash, restore), contact form, uploads, backup and restore, analytics, input validation, rate limits |
-| Frontend unit | Vitest | 20 | API client, image URL helpers, analytics tracker, slug formatting (including Arabic, French and symbols) |
+| Frontend unit | Vitest | 26 | API client, image URL helpers, analytics tracker, slug formatting (including Arabic, French and symbols), turning API data into site content |
+| Components | Vitest + Testing Library + MSW (fake API replies) | 11 | Site loading: loading screen, error with "Try again", retry. Contact form: topics, optional project questions, sending, no double send, error with the email fallback. Admin login: success and wrong password |
 | End-to-end | Playwright, in a real Chromium on desktop and iPhone size | 17 | A visitor browses, filters and opens books, and sends a message. The admin logs in, adds a cover, publishes a book and sees it on the public site (the upload service is simulated) |
 
 - **Realistic and isolated.** The end-to-end tests run on the production build, against their own test API and database. They never touch the live site, real accounts or the internet, and every test starts from the same data.
@@ -225,10 +227,11 @@ Every change is tested automatically before it reaches the live site.
 - **Fake data only.** Tests use example emails, passwords and files. No real secret is needed to run them.
 - **Continuous integration.** GitHub Actions runs three jobs in parallel on every pull request and every push to `main`:
   1. Backend: formatting, types and tests.
-  2. Frontend: formatting, types, lint and tests.
+  2. Frontend: formatting, types, lint, tests and coverage.
   3. End-to-end tests, on desktop and mobile.
 - **Protected `main` branch.** Changes land only through pull requests, and only when all three jobs pass. Force pushes and branch deletion are blocked.
 - **Consistent code.** Prettier formats both apps with one shared config, and ESLint checks the React code. The one-time formatting commit is listed in `.git-blame-ignore-revs`, so `git blame` still shows who wrote each line.
+- **Coverage.** The frontend logic that matters (API client, data loading, contact form, login) must stay at 80% of lines and 75% of branches, or CI fails. The report is kept with every CI run. Animated sections and pages are covered by the end-to-end tests instead.
 - **Dependencies** are checked with `npm audit`: 0 known vulnerabilities in both apps.
 
 ## Security

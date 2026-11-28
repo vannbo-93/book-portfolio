@@ -1,7 +1,7 @@
 # تشغيل كل الاختبارات تلقائيًا على GitHub: مع كل طلب دمج (PR)، ومع كل رفع إلى main.
 # ثلاث مهام تعمل في نفس الوقت على خادم Ubuntu من GitHub:
 #   backend:  التنسيق (Prettier) + فحص الأنواع + اختبارات الخادم (Vitest + MongoDB مؤقتة)
-#   frontend: التنسيق (Prettier) + فحص الأنواع + ESLint + اختبارات الواجهة
+#   frontend: التنسيق (Prettier) + فحص الأنواع + ESLint + اختبارات الواجهة والمكونات (Vitest + Testing Library + MSW) مع حد التغطية
 #   e2e:      Playwright في متصفح حقيقي (كمبيوتر وهاتف). إن فشل: التقرير يُحفظ للتنزيل
 # لا تحتاج أي أسرار (secrets): الاختبارات تستعمل قيمًا تجريبية فقط، لا .env الحقيقي.
 name: Tests
@@ -71,7 +71,15 @@ jobs:
       - run: npm run format:check
       - run: npx tsc -b
       - run: npm run lint
-      - run: npm test
+      # الاختبارات مع التغطية: تفشل إن نزلت تغطية المنطق المهم تحت الحد (vitest.config.ts)
+      - run: npm run coverage
+      # تقرير التغطية (coverage/index.html) يُحفظ للتنزيل من صفحة التشغيل
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: frontend-coverage
+          path: FRONTEND/coverage
+          retention-days: 14
 
   e2e:
     name: E2E (Playwright)

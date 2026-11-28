@@ -10,12 +10,24 @@ export const ADMIN = { email: "e2e@example.com", password: "e2e-password-123" };
 //   2) بلا إنترنت: أي طلب خارج localhost يُمنع (Cloudinary، Unsplash...)، فالنتيجة ثابتة دائمًا
 //   3) أي خطأ JavaScript في الصفحة يُفشل الاختبار
 export const test = base.extend<{ errors: string[] }>({
-  errors: async ({ page }, use) => {
-    const errors: string[] = [];
-    page.on("pageerror", (err) => errors.push(err.message));
-    await use(errors);
-    expect(errors, "JavaScript errors in the page").toEqual([]);
-  },
+  // auto: يعمل في كل اختبار، حتى الذي لا يطلب errors
+  errors: [
+    async ({ page }, use) => {
+      const errors: string[] = [];
+      page.on("pageerror", (err) => errors.push(err.message));
+      // ما تمنعه سياسة الأمان (CSP) يظهر في الـ console فقط، لا كخطأ JavaScript
+      page.on("console", (msg) => {
+        if (
+          msg.type() === "error" &&
+          /Content Security Policy/i.test(msg.text())
+        )
+          errors.push(msg.text());
+      });
+      await use(errors);
+      expect(errors, "JavaScript errors in the page").toEqual([]);
+    },
+    { auto: true },
+  ],
   page: async ({ page, request }, use) => {
     await request.post(`${API}/__e2e/reset`);
     await page.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());

@@ -44,7 +44,9 @@ export default defineConfig({
       timeout: 120_000,
     },
     {
-      command: `npx vite --port ${WEB_PORT} --strictPort`,
+      // نسخة البناء الحقيقية (مثل الموقع المنشور) لا خادم التطوير: فيها سياسة الأمان (CSP)،
+      // فيفشل الاختبار إن منعت السياسة شيئًا يحتاجه الموقع
+      command: `npx vite build && npx vite preview --port ${WEB_PORT} --strictPort`,
       url: WEB_URL,
       env: { VITE_API_URL: `http://localhost:${API_PORT}` },
       reuseExistingServer: false,

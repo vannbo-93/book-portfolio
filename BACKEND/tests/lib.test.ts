@@ -9,13 +9,44 @@ describe("slugify", () => {
     expect(slugify("The Silent Sea!")).toBe("the-silent-sea");
     expect(slugify("  Résumé — 2024  ")).toBe("resume-2024");
   });
+  it("removes French accents", () => {
+    expect(slugify("Crème brûlée à la française")).toBe("creme-brulee-a-la-francaise");
+    expect(slugify("Ça va? Où est l'hôtel")).toBe("ca-va-ou-est-l-hotel");
+    expect(slugify("Noël")).toBe("noel");
+  });
+  it("turns symbols into single dashes", () => {
+    expect(slugify("Rock & Roll: Vol. 2")).toBe("rock-roll-vol-2");
+    expect(slugify("!!!Hello")).toBe("hello");
+    expect(slugify("100% Pure")).toBe("100-pure");
+  });
   it("drops non-Latin letters (Arabic titles need a manual slug)", () => {
     expect(slugify("كتاب")).toBe("");
+    expect(slugify("دليل Guide 2024")).toBe("guide-2024");
   });
   it("is limited to 80 characters and always matches SLUG_PATTERN", () => {
-    const slug = slugify("word ".repeat(40));
-    expect(slug.length).toBeLessThanOrEqual(80);
-    expect(slug).toMatch(SLUG_PATTERN);
+    for (const title of ["word ".repeat(40), `! ${"word ".repeat(40)}`, `${"x".repeat(79)} y`]) {
+      const slug = slugify(title);
+      expect(slug.length).toBeLessThanOrEqual(80);
+      expect(slug).toMatch(SLUG_PATTERN);
+    }
+    // عنوان طويل يبدأ برمز: الـ slug يبقى بطول 80 كاملًا
+    expect(slugify(`! ${"a".repeat(100)}`)).toBe("a".repeat(80));
+  });
+
+  // روابط الكتب الموجودة يجب ألا تتغير: النتيجة مطابقة للسلوك القديم (قبل الإصلاح)،
+  // والفرق الوحيد المسموح هو حذف الشرطة الأخيرة التي كانت تجعل الـ slug غير صالح
+  it("gives the same slugs as before, except the broken trailing dash", () => {
+    const legacy = (t: string) =>
+      t.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
+    const words = ["a", "book", "the", "sea", "résumé", "!", "&", "كتاب", "2024", "x"];
+    let seed = 1;
+    const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647; // ثابت: نفس العناوين كل مرة
+    for (let i = 0; i < 5000; i++) {
+      const count = 1 + Math.floor(random() * 45);
+      const title = Array.from({ length: count }, () => words[Math.floor(random() * words.length)]).join(random() < 0.8 ? " " : "");
+      expect(slugify(title), title).toBe(legacy(title).replace(/-+$/, ""));
+    }
   });
 });
 

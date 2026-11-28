@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import request from "supertest";
 import app from "../src/app.js";
 import { Message } from "../src/models/Message.js";
-import { createAdmin, loggedInAgent } from "./helpers.js";
+import { createAdmin, adminAgent } from "./helpers.js";
 
 const valid = {
   name: "Sara",
@@ -57,7 +57,7 @@ describe("admin messages", () => {
 
   it("lists, marks as read and deletes messages", async () => {
     const msg = await Message.create(valid);
-    const agent = await loggedInAgent();
+    const agent = await adminAgent();
 
     const list = await agent.get("/api/admin/messages").expect(200);
     expect(list.body.unread).toBe(1);

@@ -10,7 +10,7 @@ import app from "../src/app.js";
 import { Book } from "../src/models/Book.js";
 import { Message } from "../src/models/Message.js";
 import { Faq } from "../src/content/models.js";
-import { ADMIN, createAdmin, image, loggedInAgent } from "./helpers.js";
+import { ADMIN, createAdmin, image, adminAgent } from "./helpers.js";
 
 let agent: TestAgent;
 
@@ -44,7 +44,7 @@ const seedContent = async () => {
 
 beforeEach(async () => {
   await createAdmin();
-  agent = await loggedInAgent();
+  agent = await adminAgent();
   await seedContent();
 });
 

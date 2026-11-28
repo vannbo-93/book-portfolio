@@ -5,6 +5,7 @@ import { z } from "zod";
 import { AppError } from "../middleware/error.js";
 import { IMAGE_TYPES, MAX_IMAGE_BYTES } from "../middleware/upload.js";
 import { isCmykJpeg } from "../lib/imageInfo.js";
+import { matchesDeclaredType } from "../lib/fileSignature.js";
 import {
   deleteMedia,
   isOwnMedia,
@@ -42,6 +43,15 @@ export const uploadFiles: RequestHandler = async (req, res) => {
     throw new AppError(
       413,
       `Image too large (max 10MB): ${tooBig.originalname}`,
+    );
+
+  // المحتوى الحقيقي يجب أن يطابق النوع المعلن (النوع يأتي من المتصفح حسب الامتداد، ويمكن تزويره).
+  // يُفحص قبل رفع أي ملف: ملف واحد مزيّف يوقف الطلب كله
+  const fake = files.find((f) => !matchesDeclaredType(f.buffer, f.mimetype));
+  if (fake)
+    throw new AppError(
+      400,
+      `File content does not match its type (${fake.mimetype}): ${fake.originalname}`,
     );
 
   // رفع متوازٍ: أسرع من ملف تلو الآخر.

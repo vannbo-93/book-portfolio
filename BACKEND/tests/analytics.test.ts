@@ -5,7 +5,7 @@ import app from "../src/app.js";
 import { DailyStat } from "../src/models/DailyStat.js";
 import { Message } from "../src/models/Message.js";
 import { Book } from "../src/models/Book.js";
-import { createAdmin, image, loggedInAgent } from "./helpers.js";
+import { createAdmin, image, adminAgent } from "./helpers.js";
 
 const IPHONE =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148";
@@ -38,7 +38,7 @@ let agent: TestAgent;
 
 beforeEach(async () => {
   await createAdmin();
-  agent = await loggedInAgent();
+  agent = await adminAgent();
 });
 
 const report = async (days = 30) =>

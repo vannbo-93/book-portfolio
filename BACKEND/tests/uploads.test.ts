@@ -3,7 +3,7 @@ import request from "supertest";
 import type TestAgent from "supertest/lib/agent.js";
 import app from "../src/app.js";
 import { deleteMedia, uploadBuffer } from "../src/services/media.js";
-import { createAdmin, loggedInAgent } from "./helpers.js";
+import { createAdmin, adminAgent } from "./helpers.js";
 
 // لا اتصال حقيقي بـ Cloudinary: الرفع والحذف وهميان، ونفحص ما طُلب منهما
 vi.mock("../src/services/media.js", async (importOriginal) => ({
@@ -37,6 +37,13 @@ const jpeg = (channels: 3 | 4) =>
     0,
   ]);
 
+// بداية ملف MP4 حقيقية: صندوق ftyp بالعلامة isom
+const mp4 = () =>
+  Buffer.concat([
+    Buffer.from([0x00, 0x00, 0x00, 0x18]),
+    Buffer.from("ftypisom\0\0\x02\0isommp41", "latin1"),
+  ]);
+
 let agent: TestAgent;
 
 beforeEach(async () => {
@@ -54,7 +61,7 @@ beforeEach(async () => {
   );
   vi.mocked(deleteMedia).mockReset();
   await createAdmin();
-  agent = await loggedInAgent();
+  agent = await adminAgent();
 });
 
 describe("uploads", () => {
@@ -78,7 +85,7 @@ describe("uploads", () => {
         filename: "cover.jpg",
         contentType: "image/jpeg",
       })
-      .attach("files", Buffer.from("video"), {
+      .attach("files", mp4(), {
         filename: "reel.mp4",
         contentType: "video/mp4",
       })
@@ -146,6 +153,40 @@ describe("uploads", () => {
       })
       .expect(400);
     expect(res.body.message).toContain("Unsupported file type");
+    expect(uploadBuffer).not.toHaveBeenCalled();
+  });
+
+  it("rejects files whose content does not match the declared type", async () => {
+    // ملف نصي أو صفحة HTML باسم صورة أو فيديو: النوع المعلن مزيّف
+    const disguised = [
+      [Buffer.from("<script>alert(1)</script>"), "photo.jpg", "image/jpeg"],
+      [Buffer.from("just some text"), "reel.mp4", "video/mp4"],
+      [jpeg(3), "cover.png", "image/png"], // JPEG حقيقي لكن باسم PNG
+    ] as const;
+    for (const [content, filename, contentType] of disguised) {
+      const res = await agent
+        .post("/api/uploads")
+        .attach("files", content, { filename, contentType })
+        .expect(400);
+      expect(res.body.message).toBe(
+        `File content does not match its type (${contentType}): ${filename}`,
+      );
+    }
+    expect(uploadBuffer).not.toHaveBeenCalled();
+  });
+
+  it("uploads nothing when one file in the batch is fake", async () => {
+    await agent
+      .post("/api/uploads")
+      .attach("files", jpeg(3), {
+        filename: "real.jpg",
+        contentType: "image/jpeg",
+      })
+      .attach("files", Buffer.from("fake"), {
+        filename: "fake.jpg",
+        contentType: "image/jpeg",
+      })
+      .expect(400);
     expect(uploadBuffer).not.toHaveBeenCalled();
   });
 

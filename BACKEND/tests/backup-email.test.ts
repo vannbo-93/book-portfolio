@@ -3,7 +3,7 @@ import type TestAgent from "supertest/lib/agent.js";
 import { SystemState } from "../src/models/SystemState.js";
 import { Book } from "../src/models/Book.js";
 import { transporter } from "../src/services/mail.js";
-import { createAdmin, image, loggedInAgent } from "./helpers.js";
+import { createAdmin, image, adminAgent } from "./helpers.js";
 
 // هذا الملف: البريد "مضبوط" على الخادم، بعنوان وهمي، والنسخة كل 30 يومًا.
 // vi.hoisted يعمل قبل تحميل الخادم، فيقرأ env.ts هذه القيم بدل القيم الافتراضية للاختبارات
@@ -25,7 +25,7 @@ let agent: TestAgent;
 beforeEach(async () => {
   sendMail.mockReset();
   await createAdmin();
-  agent = await loggedInAgent();
+  agent = await adminAgent();
   await Book.create({
     slug: "live",
     title: "Live Book",

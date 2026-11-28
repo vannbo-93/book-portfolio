@@ -4,7 +4,7 @@ import type TestAgent from "supertest/lib/agent.js";
 import app from "../src/app.js";
 import { Book } from "../src/models/Book.js";
 import { deleteMediaMany } from "../src/services/media.js";
-import { createAdmin, image, loggedInAgent } from "./helpers.js";
+import { createAdmin, image, adminAgent } from "./helpers.js";
 
 // لا اتصال حقيقي بـ Cloudinary: نتأكد فقط أي الملفات طُلب حذفها
 vi.mock("../src/services/media.js", async (importOriginal) => ({
@@ -17,7 +17,7 @@ let agent: TestAgent;
 beforeEach(async () => {
   vi.mocked(deleteMediaMany).mockClear();
   await createAdmin();
-  agent = await loggedInAgent();
+  agent = await adminAgent();
 });
 
 const newBook = (extra: Record<string, unknown> = {}) =>

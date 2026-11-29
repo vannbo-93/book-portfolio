@@ -101,7 +101,8 @@ export const sendBackupEmail = async () => {
   return { to, bytes, attached: !tooBig };
 };
 
-const checkAndSend = async () => {
+// مُصدَّرة للاختبارات: قرار الإرسال نفسه دون انتظار المؤقتات
+export const checkAndSend = async () => {
   try {
     const status = await autoBackupStatus();
     if (!status.enabled) return;

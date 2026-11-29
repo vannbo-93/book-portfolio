@@ -169,7 +169,7 @@ The server validates every variable at startup and exits with a clear message if
 | BACKEND | `npm run dev` | Start the API with auto-reload |
 | BACKEND | `npm run build` / `npm start` | Compile TypeScript and run in production |
 | BACKEND | `npm run create-admin -- <email>` | Create the admin, or reset its password (logs out all devices) |
-| BACKEND | `npm run restore -- <file.json> --yes` | Restore a backup downloaded from the dashboard |
+| BACKEND | `npm run restore -- <file.json> --yes` | Restore a backup downloaded from the dashboard. Without `--yes` it only shows what would change. A section missing from the file (for example one added to the site after the backup) is left as it is |
 | FRONTEND | `npm run dev` | Start the Vite dev server |
 | FRONTEND | `npm run build` | Type-check, build to `dist/`, then pre-render pages and the sitemap |
 | FRONTEND | `npm run lint` | Run ESLint |
@@ -217,7 +217,7 @@ Every change is tested automatically before it reaches the live site. The tests 
 
 | Level | Tool | Tests | What it covers |
 |---|---|---|---|
-| API integration | Vitest + Supertest, on a throwaway in-memory MongoDB | 98 | Login and sessions (including forged and expired tokens, and the login attempt limit), admin-only access, books (create, publish, trash, restore), contact form, uploads, backup and restore, analytics, input validation, rate limits |
+| API integration | Vitest + Supertest, on a throwaway in-memory MongoDB | 106 | Login and sessions (including forged and expired tokens, and the login attempt limit), admin-only access, books (create, publish, trash, restore), contact form, uploads, backup and restore (including refusing a wrong file, a dry run without `--yes`, and the 30-day email schedule), analytics, input validation, rate limits |
 | Frontend unit | Vitest | 26 | API client, image URL helpers, analytics tracker, slug formatting (including Arabic, French and symbols), turning API data into site content |
 | Components | Vitest + Testing Library + MSW (fake API replies) | 11 | Site loading: loading screen, error with "Try again", retry. Contact form: topics, optional project questions, sending, no double send, error with the email fallback. Admin login: success and wrong password |
 | End-to-end | Playwright, in a real Chromium on desktop and iPhone size | 17 | A visitor browses, filters and opens books, and sends a message. The admin logs in, adds a cover, publishes a book and sees it on the public site (the upload service is simulated) |

@@ -14,25 +14,30 @@ export const deviceOf = (ua: string) =>
       ? "mobile"
       : "desktop";
 
-// مصادر معروفة: اسم الموقع الذي جاء منه الزائر → اسم المصدر
+// نطاق دولي حقيقي فقط: google.com و google.fr و google.co.uk و google.com.br،
+// لا google.evil.com ولا google.com.evil.org
+const intl = (name: string) => `${name}\\.(com|[a-z]{2})(\\.[a-z]{2})?`;
+
+// مصادر معروفة: اسم الموقع الذي جاء منه الزائر → اسم المصدر.
+// الترتيب مهم: أول تطابق يفوز، لذلك المساعدات الذكية قبل google (gemini.google.com)
 const SOURCES: [RegExp, string][] = [
+  [
+    /(^|\.)(chatgpt\.com|openai\.com|perplexity\.ai|claude\.ai|gemini\.google\.com)$/,
+    "ai assistants",
+  ],
   [/(^|\.)instagram\.com$/, "instagram"],
   [/(^|\.)(facebook\.com|fb\.me|fb\.com)$/, "facebook"],
-  [/(^|\.)(google\.[a-z.]+)$/, "google"],
+  [new RegExp(`(^|\\.)${intl("google")}$`), "google"],
   [
     /(^|\.)(bing\.com|duckduckgo\.com|yahoo\.com|yandex\.[a-z]+|ecosia\.org|baidu\.com)$/,
     "other search",
   ],
   [/(^|\.)(linkedin\.com|lnkd\.in)$/, "linkedin"],
   [/(^|\.)(t\.co|x\.com|twitter\.com)$/, "x"],
-  [/(^|\.)(pinterest\.[a-z.]+|pin\.it)$/, "pinterest"],
+  [new RegExp(`(^|\\.)(${intl("pinterest")}|pin\\.it)$`), "pinterest"],
   [/(^|\.)behance\.net$/, "behance"],
   [/(^|\.)(threads\.net|threads\.com)$/, "threads"],
   [/(^|\.)tiktok\.com$/, "tiktok"],
-  [
-    /(^|\.)(chatgpt\.com|openai\.com|perplexity\.ai|claude\.ai|gemini\.google\.com)$/,
-    "ai assistants",
-  ],
 ];
 
 const KNOWN_UTM = new Set([

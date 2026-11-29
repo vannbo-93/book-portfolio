@@ -5,7 +5,7 @@
 export const slugify = (text: string) =>
   text
     .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "") // é → e
+    .replace(/[\u0300-\u036f]/g, "") // é → e (علامات التشكيل اللاتينية بعد NFKD)
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     // الشرطة الأولى تُحذف قبل القص، والأخيرة بعده: وإلا قد ينتهي الـ slug الطويل بشرطة فيصير غير صالح.

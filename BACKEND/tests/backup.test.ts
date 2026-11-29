@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -9,6 +9,7 @@ import mongoose from "mongoose";
 import app from "../src/app.js";
 import { Book } from "../src/models/Book.js";
 import { Message } from "../src/models/Message.js";
+import { Settings } from "../src/models/Settings.js";
 import { Faq } from "../src/content/models.js";
 import { ADMIN, createAdmin, image, adminAgent } from "./helpers.js";
 
@@ -92,10 +93,42 @@ describe("backup by email", () => {
   });
 });
 
+// تشغيل سكربت الاستعادة الحقيقي (npm run restore) على ملف مؤقت، كما يفعل المطوّر
+const runRestore = (content: unknown, ...flags: string[]) => {
+  const dir = mkdtempSync(join(tmpdir(), "backup-test-"));
+  try {
+    const file = join(dir, "site-backup.json");
+    writeFileSync(
+      file,
+      typeof content === "string" ? content : JSON.stringify(content),
+    );
+    const r = spawnSync(
+      process.execPath,
+      ["--import", "tsx", "src/scripts/restore.ts", file, ...flags],
+      {
+        cwd: join(import.meta.dirname, ".."),
+        env: process.env,
+        encoding: "utf8",
+      },
+    );
+    return { status: r.status, output: `${r.stdout}${r.stderr}` };
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+};
+
+// عدد العناصر في كل قسم: للتأكد أن الموقع بقي كما هو بالضبط
+const counts = async () => ({
+  books: await Book.countDocuments(),
+  messages: await Message.countDocuments(),
+  faqs: await Faq.countDocuments(),
+});
+
 describe("restore (npm run restore)", () => {
   it("brings back exactly what was backed up, with the right data types", async () => {
     const backup = (await agent.get("/api/admin/backup").expect(200)).body;
     const before = await Book.find().sort({ slug: 1 }).lean();
+    const messageBefore = await Message.findOne().lean();
 
     // تغييرات بعد النسخة: يجب أن تختفي عند الاستعادة
     await Book.deleteOne({ slug: "live" });
@@ -104,28 +137,31 @@ describe("restore (npm run restore)", () => {
       email: "n@example.com",
       message: "After backup",
     });
+    await Faq.updateMany({}, { answer: "Changed after backup" });
 
-    const dir = mkdtempSync(join(tmpdir(), "backup-test-"));
-    try {
-      const file = join(dir, "site-backup.json");
-      writeFileSync(file, JSON.stringify(backup));
-      execFileSync(
-        process.execPath,
-        ["--import", "tsx", "src/scripts/restore.ts", file, "--yes"],
-        {
-          cwd: join(import.meta.dirname, ".."),
-          env: process.env,
-          stdio: "pipe",
-        },
-      );
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
+    const r = runRestore(backup, "--yes");
+    expect(r.status).toBe(0);
 
     const after = await Book.find().sort({ slug: 1 }).lean();
     expect(after).toHaveLength(2);
     expect(after.map((b) => b.title)).toEqual(before.map((b) => b.title));
-    expect(await Message.countDocuments()).toBe(1);
+
+    // الأقسام الأخرى بمحتواها كما كان، لا عددها فقط
+    const messages = await Message.find().lean();
+    expect(messages).toHaveLength(1);
+    expect(messages[0]).toMatchObject({
+      name: "Sara",
+      email: "sara@example.com",
+      message: "Hello there",
+      read: false,
+    });
+    expect(messages[0].createdAt).toBeInstanceOf(Date);
+    expect(messages[0].createdAt).toEqual(messageBefore!.createdAt);
+    const faqs = await Faq.find().lean();
+    expect(faqs.map((f) => [f.question, f.answer])).toEqual([
+      ["How long?", "Two weeks."],
+    ]);
+    expect(await Settings.countDocuments()).toBe(1);
 
     // الأنواع كما كانت: المعرّف ObjectId، والتواريخ Date (لا نصوص)
     const trashed = after.find((b) => b.slug === "trashed")!;
@@ -143,5 +179,49 @@ describe("restore (npm run restore)", () => {
     expect(trash.body.books.map((b: { slug: string }) => b.slug)).toEqual([
       "trashed",
     ]);
+  });
+
+  it("refuses a file that is not a site backup, and changes nothing", async () => {
+    const before = await counts();
+    for (const content of [
+      "not json at all",
+      { hello: "world" },
+      { version: 2, data: { books: [] } }, // إصدار آخر من الملف
+    ]) {
+      const r = runRestore(content, "--yes");
+      expect(r.status).not.toBe(0);
+    }
+    expect(runRestore({ hello: "world" }, "--yes").output).toContain(
+      "This file is not a site backup",
+    );
+    expect(await counts()).toEqual(before);
+  });
+
+  it("only shows what would happen without --yes", async () => {
+    const backup = (await agent.get("/api/admin/backup").expect(200)).body;
+    await Book.deleteOne({ slug: "live" });
+    const before = await counts();
+
+    const r = runRestore(backup);
+    expect(r.status).toBe(0);
+    expect(r.output).toContain("books: 2");
+    expect(r.output).toContain("Nothing changed");
+    expect(await counts()).toEqual(before);
+  });
+
+  it("leaves a section that is missing from the file as it is", async () => {
+    // نسخة قديمة أُخذت قبل إضافة قسم جديد للموقع: القسم غير موجود في الملف أصلًا
+    const backup = (await agent.get("/api/admin/backup").expect(200)).body;
+    delete backup.data.faqs;
+    // قسم موجود لكنه فارغ: بيانات حقيقية، فيُفرَّغ
+    backup.data.messages = [];
+    await Faq.create({ question: "Added later?", answer: "Yes." });
+
+    const r = runRestore(backup, "--yes");
+    expect(r.status).toBe(0);
+    expect(r.output).toContain("faqs: not in this backup, left as is");
+    expect(await Faq.countDocuments()).toBe(2);
+    expect(await Message.countDocuments()).toBe(0);
+    expect(await Book.countDocuments()).toBe(2);
   });
 });

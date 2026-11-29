@@ -25,9 +25,18 @@ if (backup.version !== BACKUP_VERSION || !backup.data) {
   process.exit(1);
 }
 
+// قسم غير موجود في الملف (مثل قسم أُضيف للموقع بعد أخذ النسخة) لا يُمَس: لا يُفرَّغ ولا يُستعاد.
+// أما قسم موجود بقائمة فارغة فهو بيانات حقيقية (لم يكن فيه شيء)، فيُفرَّغ
+const docsIn = (name: string) => {
+  const docs = backup.data![name];
+  return Array.isArray(docs) ? docs : null;
+};
+
 console.log(`Backup from ${backup.exportedAt}:`);
 for (const name of Object.keys(BACKUP_COLLECTIONS))
-  console.log(`  ${name}: ${backup.data[name]?.length ?? 0}`);
+  console.log(
+    `  ${name}: ${docsIn(name)?.length ?? "not in this backup, left as is"}`,
+  );
 if (!confirmed) {
   console.log(
     "\nNothing changed. Add --yes to replace the current content with this backup.",
@@ -37,7 +46,11 @@ if (!confirmed) {
 
 await connectDB();
 for (const [name, model] of Object.entries(BACKUP_COLLECTIONS)) {
-  const docs = backup.data[name] ?? [];
+  const docs = docsIn(name);
+  if (!docs) {
+    console.log(`– ${name}: not in this backup, left as is`);
+    continue;
+  }
   await model.deleteMany({});
   // نفس المعرّفات والتواريخ كما في النسخة (بلا فحص Mongoose: البيانات خرجت من القاعدة نفسها)
   if (docs.length)

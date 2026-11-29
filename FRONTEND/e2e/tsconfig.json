@@ -1,0 +1,21 @@
+{
+  // فحص الأنواع لاختبارات E2E (Playwright) وإعدادها. منفصل عن tsconfig.json الرئيسي عمدًا:
+  // بناء الموقع على Render (tsc -b) لا يفحص الاختبارات، فخطأ في اختبار لا يوقف نشر الموقع.
+  // يُفحص في CI بـ npx tsc -p e2e/tsconfig.json، ويستعمله ESLint لقاعدة no-floating-promises
+  "compilerOptions": {
+    "target": "es2023",
+    "lib": ["ES2023"],
+    "types": ["node"],
+    "skipLibCheck": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": [".", "../playwright.config.ts"]
+}

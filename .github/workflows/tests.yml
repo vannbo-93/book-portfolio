@@ -70,6 +70,8 @@ jobs:
       - run: npm ci
       - run: npm run format:check
       - run: npx tsc -b
+      # اختبارات E2E لها فحص أنواع خاص، خارج tsc -b: فلا يوقف خطأٌ فيها بناءَ الموقع على Render
+      - run: npx tsc -p e2e/tsconfig.json
       - run: npm run lint
       # الاختبارات مع التغطية: تفشل إن نزلت تغطية المنطق المهم تحت الحد (vitest.config.ts)
       - run: npm run coverage

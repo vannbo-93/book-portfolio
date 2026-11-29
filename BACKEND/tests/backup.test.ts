@@ -102,12 +102,25 @@ const runRestore = (content: unknown, ...flags: string[]) => {
       file,
       typeof content === "string" ? content : JSON.stringify(content),
     );
+    // السكربت يستبدل كل المحتوى، فيجب أن يصل إلى قاعدة الاختبار هذه بالذات، مهما كان في process.env:
+    //   - عنوانها من الاتصال الحالي (الذي فحصته الحماية في setup.ts)، لا من process.env
+    //   - يعمل من المجلد المؤقت الذي لا ملف .env فيه: dotenv في السكربت لا يجد عنوان القاعدة الحقيقية
+    const { host, port, name } = mongoose.connection;
     const r = spawnSync(
       process.execPath,
-      ["--import", "tsx", "src/scripts/restore.ts", file, ...flags],
+      [
+        "--import",
+        import.meta.resolve("tsx"),
+        join(import.meta.dirname, "..", "src", "scripts", "restore.ts"),
+        file,
+        ...flags,
+      ],
       {
-        cwd: join(import.meta.dirname, ".."),
-        env: process.env,
+        cwd: dir,
+        env: {
+          ...process.env,
+          MONGODB_URI: `mongodb://${host}:${port}/${name}`,
+        },
         encoding: "utf8",
       },
     );

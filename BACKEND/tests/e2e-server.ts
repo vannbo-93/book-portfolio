@@ -12,12 +12,16 @@ export const E2E_PORT = Number(process.env.E2E_API_PORT ?? 4100);
 const CLIENT = process.env.E2E_CLIENT_URL ?? "http://localhost:5174";
 
 const mongo = await MongoMemoryServer.create();
+// عنوان القاعدة المؤقتة في ثابت خاص بهذا الملف: الاتصال والمسح يعتمدان عليه هو،
+// لا على process.env الذي قد يغيّره ملف آخر (مثل dotenv بخيار override) فيشير إلى القاعدة الحقيقية
+const DB_NAME = "book-portfolio-e2e";
+const MONGO_URI = mongo.getUri(DB_NAME);
 
 // قبل تحميل الخادم: env.ts يقرأ هذه القيم مرة واحدة عند أول استيراد
 Object.assign(process.env, {
   NODE_ENV: "test",
   PORT: String(E2E_PORT),
-  MONGODB_URI: mongo.getUri("book-portfolio-e2e"),
+  MONGODB_URI: MONGO_URI,
   CLIENT_URL: CLIENT,
   JWT_SECRET: "e2e-secret-that-is-at-least-32-characters-long",
   CLOUDINARY_CLOUD_NAME: "e2e-cloud",
@@ -51,6 +55,10 @@ const cover = (name: string) => ({
 });
 
 const seed = async () => {
+  // حماية أخيرة قبل المسح: فقط القاعدة المؤقتة على هذا الجهاز وبهذا الاسم
+  const { name, host } = mongoose.connection;
+  if (name !== DB_NAME || host !== "127.0.0.1")
+    throw new Error(`Refusing to wipe a non-E2E database (${host}/${name})`);
   await mongoose.connection.dropDatabase();
   await Admin.create({
     email: ADMIN.email,
@@ -88,7 +96,7 @@ const seed = async () => {
   ]);
 };
 
-await mongoose.connect(process.env.MONGODB_URI!);
+await mongoose.connect(MONGO_URI);
 await seed();
 
 const server = express();
@@ -98,7 +106,8 @@ server.post("/__e2e/reset", async (_req, res) => {
 });
 server.use(app);
 
-const http = server.listen(E2E_PORT, () =>
+// هذا الجهاز فقط: لا يصل أحد من الشبكة نفسها (واي فاي عام مثلًا) إلى /__e2e/reset أو حساب الأدمن التجريبي
+const http = server.listen(E2E_PORT, "127.0.0.1", () =>
   console.log(`✓ E2E API on http://localhost:${E2E_PORT}`),
 );
 

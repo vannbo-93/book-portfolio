@@ -217,7 +217,7 @@ Every change is tested automatically before it reaches the live site. The tests 
 
 | Level | Tool | Tests | What it covers |
 |---|---|---|---|
-| API integration | Vitest + Supertest, on a throwaway in-memory MongoDB | 106 | Login and sessions (including forged and expired tokens, and the login attempt limit), admin-only access, books (create, publish, trash, restore), contact form, uploads, backup and restore (including refusing a wrong file, a dry run without `--yes`, and the 30-day email schedule), analytics, input validation, rate limits |
+| API integration | Vitest + Supertest, on a throwaway in-memory MongoDB | 113 | Login and sessions (including forged and expired tokens, and the login attempt limit), admin-only access, books (create, publish, trash, restore), contact form (including the notification email to the designer and the hourly message limit), uploads, backup and restore (including refusing a wrong file, a dry run without `--yes`, and the 30-day email schedule), analytics, input validation, rate limits |
 | Frontend unit | Vitest | 26 | API client, image URL helpers, analytics tracker, slug formatting (including Arabic, French and symbols), turning API data into site content |
 | Components | Vitest + Testing Library + MSW (fake API replies) | 11 | Site loading: loading screen, error with "Try again", retry. Contact form: topics, optional project questions, sending, no double send, error with the email fallback. Admin login: success and wrong password |
 | End-to-end | Playwright, in a real Chromium on desktop and iPhone size | 17 | A visitor browses, filters and opens books, and sends a message. The admin logs in, adds a cover, publishes a book and sees it on the public site (the upload service is simulated) |

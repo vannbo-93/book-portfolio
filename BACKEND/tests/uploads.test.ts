@@ -200,6 +200,38 @@ describe("uploads", () => {
     expect(uploadBuffer).not.toHaveBeenCalled();
   });
 
+  it("accepts an image of exactly 10MB", async () => {
+    // الحد نفسه مسموح: 10MB بالضبط تمر، و10MB + 1 بايت تُرفض (الاختبار السابق)
+    const exact = Buffer.alloc(10 * 1024 * 1024);
+    jpeg(3).copy(exact);
+    await agent
+      .post("/api/uploads")
+      .attach("files", exact, {
+        filename: "limit.jpg",
+        contentType: "image/jpeg",
+      })
+      .expect(201);
+    expect(uploadBuffer).toHaveBeenCalledOnce();
+  });
+
+  it("returns a server error when Cloudinary fails", async () => {
+    const consoleError = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => {});
+    vi.mocked(uploadBuffer).mockRejectedValue(new Error("Cloudinary timeout"));
+    const res = await agent
+      .post("/api/uploads")
+      .attach("files", jpeg(3), {
+        filename: "a.jpg",
+        contentType: "image/jpeg",
+      })
+      .expect(500);
+    expect(res.body).toHaveProperty("message");
+    // التفاصيل في سجل الخادم (وعلى الموقع الحقيقي يرى الزائر "Server error" فقط)
+    expect(consoleError).toHaveBeenCalled();
+    consoleError.mockRestore();
+  });
+
   it("rejects more than 20 files in one request", async () => {
     let req = agent.post("/api/uploads");
     for (let i = 0; i < 21; i++)
@@ -225,6 +257,25 @@ describe("uploads", () => {
       .send({ publicId: "book-portfolio/books/x", resourceType: "video" })
       .expect(204);
     expect(deleteMedia).toHaveBeenCalledWith("book-portfolio/books/x", "video");
+  });
+
+  it("does not treat a folder with a similar name as the site folder", async () => {
+    // book-portfolio-old يبدأ بنفس الحروف لكنه مجلد آخر: الشرطة / بعد الاسم هي ما يفصل بينهما
+    for (const publicId of ["book-portfolio-old/x", "book-portfolio"]) {
+      await agent.delete("/api/uploads").send({ publicId }).expect(403);
+    }
+    expect(deleteMedia).not.toHaveBeenCalled();
+  });
+
+  it("rejects a malformed delete request", async () => {
+    for (const body of [
+      {},
+      { publicId: "" },
+      { publicId: "book-portfolio/x", resourceType: "pdf" },
+    ]) {
+      await agent.delete("/api/uploads").send(body).expect(400);
+    }
+    expect(deleteMedia).not.toHaveBeenCalled();
   });
 
   it("returns 404 when the file is not on Cloudinary", async () => {

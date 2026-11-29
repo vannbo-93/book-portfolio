@@ -45,7 +45,7 @@ describe("slugify", () => {
     const legacy = (t: string) =>
       t
         .normalize("NFKD")
-        .replace(/[̀-ͯ]/g, "")
+        .replace(/[\u0300-\u036f]/g, "")
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/^-+|-+$/g, "")
@@ -112,6 +112,48 @@ describe("visitor", () => {
       referrer: "blog.example.org",
     });
   });
+
+  // المصدر من اسم الموقع: النطاق نفسه أو نطاق فرعي منه فقط، لا اسم يشبهه
+  const from = (host: string) => sourceOf("", host, "", own).source;
+
+  it("does not count lookalike domains as the site itself", () => {
+    expect(from("shop.ussainisawi.com")).toBe("direct");
+    expect(from("WWW.USSAINISAWI.COM")).toBe("direct");
+    for (const fake of [
+      "ussainisawi.com.evil.org",
+      "fake-ussainisawi.com",
+      "evilussainisawi.com",
+    ])
+      expect(sourceOf("", fake, "", own)).toEqual({
+        source: "other websites",
+        referrer: fake,
+      });
+  });
+
+  it("recognises Google and Pinterest country sites, but not lookalikes", () => {
+    for (const host of [
+      "google.com",
+      "www.google.fr",
+      "google.co.uk",
+      "google.com.br",
+    ])
+      expect(from(host), host).toBe("google");
+    expect(from("pinterest.fr")).toBe("pinterest");
+    expect(from("pin.it")).toBe("pinterest");
+    for (const host of [
+      "google.evil.com",
+      "google.com.evil.org",
+      "google.evil.co",
+      "notgoogle.com",
+      "pinterest.com.evil.org",
+    ])
+      expect(from(host), host).toBe("other websites");
+  });
+
+  it("counts Gemini as an AI assistant, not as Google search", () => {
+    expect(from("gemini.google.com")).toBe("ai assistants");
+    expect(from("chatgpt.com")).toBe("ai assistants");
+  });
 });
 
 describe("isCmykJpeg", () => {
@@ -147,6 +189,63 @@ describe("isCmykJpeg", () => {
   it("returns false for non-JPEG data", () => {
     expect(isCmykJpeg(Buffer.from("not an image"))).toBe(false);
     expect(isCmykJpeg(Buffer.alloc(0))).toBe(false);
+  });
+
+  // ملف حقيقي فيه مقاطع كثيرة قبل SOF. نفس ترتيب og-image.jpg في الواجهة:
+  // APP0 (JFIF)، APP1 (EXIF وXMP)، APP13 (Photoshop)، APP2 (ملف الألوان)، DQT، ثم SOF
+  const segment = (marker: number, size: number, fill = 0x41) => [
+    0xff,
+    marker,
+    (size + 2) >> 8,
+    (size + 2) & 0xff,
+    ...Array<number>(size).fill(fill),
+  ];
+  const sof = (marker: number, channels: number) =>
+    segment(marker, 15).map((b, i) => (i === 9 ? channels : i > 4 ? 0 : b));
+  const file = (...parts: number[][]) =>
+    Buffer.from([0xff, 0xd8, ...parts.flat()]);
+  const before = [
+    segment(0xe0, 14),
+    segment(0xe1, 300),
+    segment(0xe1, 500),
+    segment(0xed, 80),
+    segment(0xe2, 600),
+    segment(0xdb, 67),
+  ];
+
+  it("skips the segments real files have before the colour header", () => {
+    expect(isCmykJpeg(file(...before, sof(0xc0, 4)))).toBe(true);
+    expect(isCmykJpeg(file(...before, sof(0xc0, 3)))).toBe(false);
+    // Photoshop يضيف APP14 (Adobe) لملفات CMYK
+    expect(isCmykJpeg(file(segment(0xee, 12), sof(0xc0, 4)))).toBe(true);
+  });
+
+  it("reads progressive JPEGs (SOF2) too", () => {
+    expect(isCmykJpeg(file(...before, sof(0xc2, 4)))).toBe(true);
+    expect(isCmykJpeg(file(...before, sof(0xc2, 3)))).toBe(false);
+  });
+
+  it("does not mistake a Huffman table (C4) for the colour header", () => {
+    // جدول DHT بالقيمة 4 في نفس موضع عدد القنوات: يُتخطى، والقرار من SOF بعده
+    expect(isCmykJpeg(file(segment(0xc4, 30, 4), sof(0xc0, 3)))).toBe(false);
+  });
+
+  it("returns false without crashing on damaged files", () => {
+    // طول المقطع أكبر من الملف
+    expect(
+      isCmykJpeg(file([0xff, 0xe1, 0xff, 0xff, ...Array<number>(40).fill(0)])),
+    ).toBe(false);
+    // الملف ينقطع داخل SOF
+    expect(isCmykJpeg(file(...before, sof(0xc0, 4).slice(0, 6)))).toBe(false);
+    // بايتات عشوائية بعد بداية JPEG: لا استثناء ولا حلقة لا تنتهي
+    let seed = 7;
+    const random = () => (seed = (seed * 16807) % 2147483647) % 256;
+    for (let n = 0; n < 2000; n++) {
+      const bytes = Array.from({ length: 2 + (n % 80) }, () =>
+        random() < 100 ? 0xff : random(),
+      );
+      expect(() => isCmykJpeg(file(bytes))).not.toThrow();
+    }
   });
 });
 

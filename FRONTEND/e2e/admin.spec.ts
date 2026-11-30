@@ -91,5 +91,11 @@ test.describe("admin dashboard @desktop-only", () => {
     await page.getByRole("button", { name: "Save" }).click();
 
     await expect(page.getByRole("status")).toContainText(/cover/i);
+
+    // لم يُحفظ شيء. نتحقق في قائمة الأدمن (فيها كل الكتب، حتى المسودات)، لا في صفحة الزوار:
+    // الموقع يخفي أصلًا أي كتاب بلا غلاف، فعدد الكتب هناك لا يتغير حتى لو حُفظ
+    await page.goto("/admin/books");
+    await expect(page.getByText("Secret Draft")).toBeVisible(); // القائمة حُمّلت
+    await expect(page.getByText("No Cover Book")).toHaveCount(0);
   });
 });

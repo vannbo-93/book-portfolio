@@ -42,6 +42,18 @@ describe("Contact form", () => {
       .not.toBeInTheDocument();
   });
 
+  it("hides the bot trap from visitors, the keyboard, screen readers and autofill", async () => {
+    const { container } = await renderWithSite(<Contact />);
+    const trap = container.querySelector('input[name="website"]')!;
+    // زائر حقيقي لا يصل إليه أبدًا، فلا تُرمى رسالته بالخطأ كأنها من برنامج آلي
+    expect(trap).toHaveAttribute("tabindex", "-1"); // لا يصله زر Tab
+    expect(trap).toHaveAttribute("aria-hidden", "true"); // قارئ الشاشة لا يقرؤه
+    expect(trap).toHaveAttribute("autocomplete", "off"); // المتصفح لا يملؤه تلقائيًا
+    expect(trap).not.toHaveAttribute("required");
+    // ليس حقلًا ظاهرًا في النموذج: لا عنوان له
+    expect(screen.queryByRole("textbox", { name: /website/i })).toBeNull();
+  });
+
   it("sends the message, thanks the visitor and clears the form", async () => {
     let sent: Record<string, string> | undefined;
     server.use(

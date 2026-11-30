@@ -213,7 +213,7 @@ The static site also needs these **HTTP Response Headers** (Render → the Site 
 
 ## Testing and quality
 
-Every change is tested automatically before it reaches the live site. The tests were written on 28 November 2026, and the developer reviewed every one of them by hand the next day, on 29 November 2026.
+Every change is tested automatically before it reaches the live site. The tests were written on 28 November 2026, and the developer then reviewed all of the testing code by hand over two days, on 29 and 30 November 2026.
 
 | Level | Tool | Tests | What it covers |
 |---|---|---|---|

@@ -39,8 +39,16 @@ describe("slugify", () => {
     expect(slugify(`! ${"a".repeat(100)}`)).toBe("a".repeat(80));
   });
 
+  it("spells out œ, æ and ß instead of dropping them", () => {
+    expect(slugify("Œuvre complète")).toBe("oeuvre-complete");
+    expect(slugify("Cœur de sœur")).toBe("coeur-de-soeur");
+    expect(slugify("Straße")).toBe("strasse");
+    expect(slugify("Æsop's Fables")).toBe("aesop-s-fables");
+  });
+
   // روابط الكتب الموجودة يجب ألا تتغير: النتيجة مطابقة للسلوك القديم (قبل الإصلاح)،
-  // والفرق الوحيد المسموح هو حذف الشرطة الأخيرة التي كانت تجعل الـ slug غير صالح
+  // والفروق المسموحة فقط: حذف الشرطة الأخيرة التي كانت تجعل الـ slug غير صالح،
+  // وكتابة œ وæ وß بدل حذفها (لذلك ليست في كلمات هذا الاختبار). الكتب المحفوظة لا تتأثر: رابطها مخزّن
   it("gives the same slugs as before, except the broken trailing dash", () => {
     const legacy = (t: string) =>
       t

@@ -1,4 +1,8 @@
 /** @format */
+// هذا الملف يعمل في Node (process.env). لا يدخل في tsconfig.json الرئيسي عمدًا (بناء Render لا يفحص
+// الاختبارات، انظر e2e/tsconfig.json)، فيفحصه المحرر بالإعداد الافتراضي، وTypeScript 6 لا يحمّل
+// أنواع Node فيه تلقائيًا: هذا السطر يخبره بها
+/// <reference types="node" />
 import { defineConfig, devices } from "@playwright/test";
 
 // اختبارات E2E: متصفح حقيقي يفتح الموقع ويتصرف كزائر أو كأدمن.

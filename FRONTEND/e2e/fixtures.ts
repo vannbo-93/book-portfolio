@@ -29,7 +29,9 @@ export const test = base.extend<{ errors: string[] }>({
     { auto: true },
   ],
   page: async ({ page, request }, use) => {
-    await request.post(`${API}/__e2e/reset`);
+    // إن فشلت إعادة البيانات يتوقف الاختبار هنا برسالة واضحة، لا لاحقًا ببيانات اختبار سابق
+    const reset = await request.post(`${API}/__e2e/reset`);
+    expect(reset.ok(), "E2E data reset failed").toBe(true);
     await page.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
     await use(page);
   },

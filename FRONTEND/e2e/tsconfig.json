@@ -4,7 +4,8 @@
   // يُفحص في CI بـ npx tsc -p e2e/tsconfig.json، ويستعمله ESLint لقاعدة no-floating-promises
   "compilerOptions": {
     "target": "es2023",
-    "lib": ["ES2023"],
+    // DOM: الكود داخل page.evaluate / locator.evaluate يعمل في المتصفح
+    "lib": ["ES2023", "DOM"],
     "types": ["node"],
     "skipLibCheck": true,
     "module": "esnext",

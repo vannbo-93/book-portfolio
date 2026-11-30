@@ -70,6 +70,19 @@ describe("admin books", () => {
   it("refuses to publish a book without a cover", async () => {
     const res = await newBook({ status: "published" }).expect(400);
     expect(res.body.message).toContain("cover");
+    // الرفض قبل الحفظ: لا كتاب محفوظ (ولا مسودة بدلًا منه)
+    expect(await Book.countDocuments()).toBe(0);
+  });
+
+  it("refuses to publish an existing draft that has no cover", async () => {
+    const { body } = await newBook().expect(201); // مسودة بلا غلاف: مسموح
+    const res = await agent
+      .patch(`/api/admin/books/${body.book._id}`)
+      .send({ status: "published" })
+      .expect(400);
+    expect(res.body.message).toContain("cover");
+    // بقي مسودة في القاعدة
+    expect((await Book.findById(body.book._id).lean())!.status).toBe("draft");
   });
 
   it("rejects a duplicate slug with 409", async () => {

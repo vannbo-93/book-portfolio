@@ -10,7 +10,7 @@ import MediaExpand from "../components/MediaExpand";
 import FAQ from "../components/FAQ";
 import Testimonials from "../components/Testimonials";
 import Contact from "../components/Contact";
-import CoverMarquee from "../components/CoverMarquee";
+import ClientLogos from "../components/ClientLogos";
 import LoopVideo from "../components/LoopVideo";
 import { BRAND } from "../data/site";
 import type { LatestItem } from "../data/formats";
@@ -123,12 +123,11 @@ const Home = () => {
       {/* آراء العملاء */}
       <Testimonials />
 
+      {/* شعارات العملاء: شريط يمر من اليمين إلى اليسار دون توقف، بعرض الشاشة كاملًا */}
+      <ClientLogos />
+
       {/* التواصل */}
       <Contact />
-
-      {/* شريط الأغلفة: يمر من اليمين إلى اليسار دون توقف، بعرض الشاشة كاملًا.
-        يعرض الأغلفة الحصرية من لوحة التحكم (أو أغلفة الكتب إن لم تُضف بعد)، مثل صفحة CONTACT */}
-      <CoverMarquee items={covers} />
     </main>
   );
 };

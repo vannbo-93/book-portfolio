@@ -16,9 +16,9 @@ import { CLIENTS, type Client } from "../data/clients";
 import { MONO } from "../hooks/useClock";
 import { SITE } from "../layout";
 
-// شريط شعارات العملاء: كل الشعارات بنفس الحجم، تمر من اليمين إلى اليسار بسرعة ثابتة دون توقف.
+// شريطا شعارات العملاء: كل الشعارات بنفس الحجم، تمر بسرعة ثابتة دون توقف، الشريطان باتجاهين متعاكسين.
 // القائمة تتكرر خلف نفسها، فلا تظهر نهاية ولا قفزة.
-// عند مرور الماوس فوق الشريط: يبطئ تدريجيًا، وحين يبتعد الماوس يعود تدريجيًا إلى سرعته.
+// عند مرور الماوس فوق شريط: يبطئ تدريجيًا، وحين يبتعد الماوس يعود تدريجيًا إلى سرعته.
 
 interface ClientLogosProps {
   items?: Client[];
@@ -63,13 +63,20 @@ const Logos = ({ items, hidden }: LogosProps) => (
   </ul>
 );
 
-const ClientLogos = ({ items = CLIENTS, speed = 50 }: ClientLogosProps) => {
-  const reduce = useReducedMotion();
-  const ref = useRef<HTMLElement>(null);
+// شريط واحد: يتحرك باتجاه direction (-1 = من اليمين إلى اليسار، 1 = من اليسار إلى اليمين)
+const MarqueeRow = ({
+  items,
+  speed,
+  direction,
+  active,
+}: {
+  items: Client[];
+  speed: number;
+  direction: 1 | -1;
+  // false: الشريط خارج الشاشة، فلا نحركه (توفير للمعالج)
+  active: boolean;
+}) => {
   const firstRef = useRef<HTMLDivElement>(null);
-  // لا نحرك الشريط وهو خارج الشاشة (توفير للمعالج)
-  const inView = useInView(ref, { margin: "200px 0px" });
-
   const x = useMotionValue(0);
   // عرض نسخة واحدة من القائمة، وعدد النسخ اللازمة لملء الشاشة دائمًا
   const setW = useRef(0);
@@ -78,7 +85,7 @@ const ClientLogos = ({ items = CLIENTS, speed = 50 }: ClientLogosProps) => {
   // نسبة السرعة الحالية (1 = عادية)، وما نتجه إليه: تتغير تدريجيًا لا دفعة واحدة
   const factor = useRef(1);
   const target = useRef(1);
-  // فقط للماوس: على اللمس لا يوجد "مرور"
+  // فقط للماوس: على اللمس لا يوجد "مرور". كل شريط يبطئ وحده
   const hover = (on: boolean) => (e: ReactPointerEvent) => {
     if (e.pointerType === "mouse") target.current = on ? HOVER_SPEED : 1;
   };
@@ -88,7 +95,7 @@ const ClientLogos = ({ items = CLIENTS, speed = 50 }: ClientLogosProps) => {
     if (!el) return;
     const measure = () => {
       setW.current = el.offsetWidth;
-      // نسخ كافية حتى لا يظهر فراغ على اليمين حتى في الشاشات العريضة، + نسخة احتياط
+      // نسخ كافية حتى لا يظهر فراغ في أي طرف حتى في الشاشات العريضة، + نسخة احتياط
       if (setW.current)
         setCopies(Math.max(2, Math.ceil(window.innerWidth / setW.current) + 1));
     };
@@ -99,53 +106,79 @@ const ClientLogos = ({ items = CLIENTS, speed = 50 }: ClientLogosProps) => {
   }, [items]);
 
   useAnimationFrame((_, delta) => {
-    if (reduce || !inView || !setW.current) return;
+    if (!active || !setW.current) return;
     const dt = delta / 1000;
     // تقترب النسبة الحالية من الهدف بنعومة (تباطؤ ثم عودة دون قفزة)
     factor.current +=
       (target.current - factor.current) * Math.min(1, dt * EASE_RATE);
-    let v = x.get() - speed * factor.current * dt;
-    // حين تخرج نسخة كاملة من اليسار، نعيد الشريط بمقدار عرضها: الصورة على الشاشة متطابقة فلا تُرى القفزة
+    let v = x.get() + direction * speed * factor.current * dt;
+    // الإزاحة تبقى بين -عرض نسخة و0: حين تخرج نسخة كاملة من طرف، نعيد الشريط بمقدار عرضها.
+    // الصورة على الشاشة متطابقة فلا تُرى القفزة (في الاتجاهين)
     if (v <= -setW.current) v += setW.current;
+    if (v > 0) v -= setW.current;
     x.set(v);
   });
 
+  return (
+    <div
+      className="overflow-hidden"
+      onPointerEnter={hover(true)}
+      onPointerLeave={hover(false)}>
+      <motion.div className="flex w-max will-change-transform" style={{ x }}>
+        <div ref={firstRef} className="flex shrink-0">
+          <Logos items={items} />
+        </div>
+        {Array.from({ length: copies - 1 }, (_, i) => (
+          <Logos key={i} items={items} hidden />
+        ))}
+      </motion.div>
+    </div>
+  );
+};
+
+// الشعارات مقسمة إلى شريطين، أحدهما فوق الآخر، بالعدد نفسه تقريبًا (النصف الأول ثم الثاني بترتيب القائمة):
+// العلوي من اليمين إلى اليسار، والسفلي من اليسار إلى اليمين
+const ClientLogos = ({ items = CLIENTS, speed = 50 }: ClientLogosProps) => {
+  const reduce = useReducedMotion();
+  const ref = useRef<HTMLElement>(null);
+  const inView = useInView(ref, { margin: "200px 0px" });
+
   if (!items.length) return null;
+  const half = Math.ceil(items.length / 2);
+  const rows = [items.slice(0, half), items.slice(half)].filter(
+    (row) => row.length,
+  );
 
   return (
     <section
       ref={ref}
       aria-labelledby="clients-heading"
       className="py-12 sm:py-16">
-      {/* العنوان في المنتصف فوق الشريط */}
+      {/* العنوان في المنتصف فوق الشريطين */}
       <h2
         id="clients-heading"
         className={`${SITE} ${MONO} text-center font-medium`}>
         Selected clients
       </h2>
 
-      {reduce ? (
-        // لمن فعّل "تقليل الحركة": صف ثابت يُمرَّر باليد
-        <div className="mt-8 overflow-x-auto sm:mt-12">
-          <Logos items={items} />
-        </div>
-      ) : (
-        <div
-          className="mt-8 overflow-hidden sm:mt-12"
-          onPointerEnter={hover(true)}
-          onPointerLeave={hover(false)}>
-          <motion.div
-            className="flex w-max will-change-transform"
-            style={{ x }}>
-            <div ref={firstRef} className="flex shrink-0">
-              <Logos items={items} />
+      <div className="mt-8 flex flex-col gap-4 sm:mt-12 sm:gap-6">
+        {rows.map((row, i) =>
+          reduce ? (
+            // لمن فعّل "تقليل الحركة": صفوف ثابتة تُمرَّر باليد
+            <div key={i} className="overflow-x-auto">
+              <Logos items={row} />
             </div>
-            {Array.from({ length: copies - 1 }, (_, i) => (
-              <Logos key={i} items={items} hidden />
-            ))}
-          </motion.div>
-        </div>
-      )}
+          ) : (
+            <MarqueeRow
+              key={i}
+              items={row}
+              speed={speed}
+              direction={i % 2 === 0 ? -1 : 1}
+              active={inView}
+            />
+          ),
+        )}
+      </div>
     </section>
   );
 };

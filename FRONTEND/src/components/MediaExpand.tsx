@@ -110,7 +110,9 @@ const MediaExpand = ({
   // لمن فعّل "تقليل الحركة": المربع بحجم الشاشة مباشرة، بلا تثبيت
   if (reduce) {
     return (
-      <section data-nav="dark" className="relative h-screen overflow-hidden">
+      <section
+        data-nav="dark"
+        className="relative h-screen overflow-hidden bg-black portrait:[&_video]:object-contain">
         {media}
         <h2 className="absolute inset-0 flex items-center justify-center font-sans text-[clamp(2.5rem,3.4vw,4.5rem)] font-medium uppercase leading-none tracking-[-0.05em] text-white">
           {titleLeft}
@@ -133,8 +135,10 @@ const MediaExpand = ({
           data-nav="dark"
           className="absolute inset-0 overflow-hidden will-change-[clip-path]"
           style={{ clipPath }}>
+          {/* على الشاشات الطولية (الهاتف): الفيديو الأفقي يُعرض كاملًا بعرض الشاشة (object-contain)
+              على خلفية المربع السوداء، بدل أن يُقص من جانبيه فلا يظهر إلا ربع عرضه */}
           <motion.div
-            className="h-full w-full will-change-transform"
+            className="h-full w-full bg-black will-change-transform portrait:[&_video]:object-contain"
             style={{ scale }}>
             {media}
           </motion.div>

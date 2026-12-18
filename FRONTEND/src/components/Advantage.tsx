@@ -48,10 +48,10 @@ const Counter = ({ value, suffix }: Pick<Stat, "value" | "suffix">) => {
 const Advantage = () => {
   const { stats } = useSiteData();
   return (
-    // min-h-screen: القسم لا يقل عن شاشة كاملة حتى يغطي القسم السابق تمامًا (أي فراغ زائد يكون أسفله، لا بين العنوان والأرقام).
+    // لا min-h-screen هنا: الستارة في StackReveal هي التي لا تقل عن شاشة كاملة، والخدمات تأتي بعد هذا القسم
+    // داخلها مباشرة، فلا يبقى فراغ أبيض بينهما.
     // pt-24/28: مسافة علوية أكبر من بقية الأقسام، لأن القسم يتوقف وبدايته في أعلى الشاشة تحت الناف بار
-    <section
-      className={`${SITE} flex min-h-screen flex-col pb-12 pt-24 sm:pb-16 sm:pt-28`}>
+    <section className={`${SITE} pb-12 pt-24 sm:pb-16 sm:pt-28`}>
       {/* الصف العلوي: THE ADVANTAGE يسارًا، والعنوان يبدأ من منتصف الصفحة، وEXECUTION أقصى اليمين */}
       <div className="grid gap-6 lg:grid-cols-2">
         <p className={`${MONO} font-medium`}>{ADVANTAGE.label}</p>

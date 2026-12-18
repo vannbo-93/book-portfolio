@@ -11,7 +11,7 @@ import { MONO } from "../hooks/useClock";
 import { WHAT_I_DO } from "../data/services";
 
 // قسم "ماذا أفعل": جملة كبيرة تتلوّن كلمة بعد كلمة من الرمادي إلى الأسود مع التمرير،
-// كأنها تُقرأ أثناء النزول.
+// كأنها تُقرأ أثناء النزول. مع اكتمال التمرير يصير النص كله أسود.
 
 const Word = ({
   word,
@@ -42,11 +42,12 @@ const WhatIDo = ({ text = WHAT_I_DO }: { text?: string }) => {
       <div
         className={`${MONO} mb-10 flex justify-between font-medium sm:mb-14`}>
         <p>What I do</p>
-        <p>A selected approach</p>
+        <p>My expertise</p>
       </div>
+      {/* بعرض القسم كاملًا (بلا max-w)، والخط يكبر مع الشاشة حتى يملأ السطر */}
       <p
         ref={ref}
-        className="max-w-4xl font-sans text-[clamp(1.375rem,2.8vw,2.5rem)] font-medium uppercase leading-[0.98] tracking-[-0.04em]">
+        className="font-sans text-[clamp(1.75rem,4.35vw,5.25rem)] font-medium uppercase leading-[0.95] tracking-[-0.05em]">
         {reduce
           ? text
           : words.map((w, i) => (

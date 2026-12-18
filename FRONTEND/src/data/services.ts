@@ -14,4 +14,4 @@ export interface Service {
 
 // قسم "ماذا أفعل"
 export const WHAT_I_DO =
-  "I design books, journals, planners, and workbooks for authors and brands. From the first cover impression to the smallest detail inside, I give every project a consistent look and prepare the files for print and digital use.";
+  "I design books that feel as considered on the inside as they look on the outside. From the cover to the smallest line of type, I shape how readers move through a book.";

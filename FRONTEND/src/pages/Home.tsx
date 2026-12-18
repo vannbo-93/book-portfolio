@@ -102,14 +102,20 @@ const Home = () => {
           items={latestItems(books)}
           total={books.length}
         />
-
-        <Services />
       </div>
 
-      {/* WHAT I DO يثبت، ثم يغطيه لوحان (أسودان، أو بالفيديو المرفوع من لوحة التحكم): الأيمن أولًا ثم الأيسر.
-        خارج حدود الموقع حتى يغطي اللوحان عرض الشاشة كله */}
+      {/* WHAT I DO يثبت، ثم يغطيه لوحان (أسودان، أو بالفيديو المرفوع من لوحة التحكم): الأيمن أولًا ثم الأيسر،
+        ثم يصعد The Advantage فوقهما. خارج حدود الموقع حتى يغطي اللوحان عرض الشاشة كله */}
+      {/* الستارة التي تصعد فوق المشهد: THE ADVANTAGE ثم الخدمات مباشرة، بلا فراغ بينهما */}
       <StackReveal
-        next={<Advantage />}
+        next={
+          <>
+            <Advantage />
+            <div className={SITE}>
+              <Services />
+            </div>
+          </>
+        }
         left={stackLeft ? <LoopVideo {...stackLeft} /> : undefined}
         right={stackRight ? <LoopVideo {...stackRight} /> : undefined}>
         <WhatIDo />
@@ -117,11 +123,11 @@ const Home = () => {
       {/* المربع الذي يكبر حتى يغطي الشاشة: بداخله الفيديو (reel) إن رُفع، وإلا يبقى أسود */}
       <MediaExpand>{reel ? <LoopVideo {...reel} /> : undefined}</MediaExpand>
 
-      {/* الأسئلة الشائعة */}
-      <FAQ />
-
       {/* آراء العملاء */}
       <Testimonials />
+
+      {/* الأسئلة الشائعة */}
+      <FAQ />
 
       {/* شعارات العملاء: شريط يمر من اليمين إلى اليسار دون توقف، بعرض الشاشة كاملًا */}
       <ClientLogos />

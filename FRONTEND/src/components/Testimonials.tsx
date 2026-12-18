@@ -1,5 +1,10 @@
 /** @format */
-import { useState, type PointerEvent as ReactPointerEvent } from "react";
+import {
+  useLayoutEffect,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import {
   AnimatePresence,
   motion,
@@ -34,6 +39,20 @@ const Testimonials = () => {
     setIndex((i) => (i + d + count) % count);
   };
   const t = TESTIMONIALS[index];
+
+  // عرض التعليق = عرض العنوان فوقه بالضبط: نقيس العنوان، ونقيسه من جديد كلما تغير حجمه
+  // (حجم خطه يتغير مع الشاشة). على الهاتف العنوان بعرض القسم، فيأخذ التعليق العرض نفسه
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const [quoteWidth, setQuoteWidth] = useState<number>();
+  useLayoutEffect(() => {
+    const el = headingRef.current;
+    if (!el) return;
+    const measure = () => setQuoteWidth(el.offsetWidth);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [t]);
 
   // النص الذي يتبع الماوس
   const x = useMotionValue(0);
@@ -86,13 +105,17 @@ const Testimonials = () => {
           <p className={`${MONO} font-medium text-right lg:order-last`}>
             {TESTIMONIALS_TEXT.right}
           </p>
-          <h2 className="col-span-2 text-center font-sans text-[clamp(2rem,3.4vw,4rem)] font-medium uppercase leading-[0.9] tracking-[-0.06em] lg:col-span-1">
+          <h2
+            ref={headingRef}
+            className="col-span-2 text-center font-sans text-[clamp(2rem,3.4vw,4rem)] font-medium uppercase leading-[0.9] tracking-[-0.06em] lg:col-span-1">
             {TESTIMONIALS_TEXT.heading}
           </h2>
         </div>
 
         {/* التعليق الحالي: يخرج القديم ويدخل الجديد من جهة التنقل */}
-        <div className="mx-auto mt-16 flex min-h-[18rem] max-w-md flex-col items-center text-center sm:mt-20">
+        <div
+          className="mx-auto mt-16 flex min-h-[18rem] w-full flex-col items-center text-center sm:mt-20"
+          style={{ maxWidth: quoteWidth }}>
           <AnimatePresence mode="wait" initial={false} custom={dir}>
             <motion.figure
               key={index}

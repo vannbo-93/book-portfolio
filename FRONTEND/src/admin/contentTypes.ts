@@ -138,23 +138,19 @@ export const CONTENT_TYPES: Record<string, ContentType> = {
   },
   services: {
     title: "Services",
-    note: "Service rows on the home page and the cards on the About page. Also the topics in the contact form.",
+    note: "The services list on the home page (title and description) and the cards on the About page. Also the topics in the contact form.",
     folder: "services",
+    // لا حقل tag: لم يعد يظهر في أي مكان من الموقع (ما حُفظ منه قبلًا يبقى في القاعدة ولا يضر).
+    // الصورة تبقى مصفوفة images (كما يحفظها الخادم وتقرؤها صفحة About) لكن بصورة واحدة فقط
     fields: [
       { name: "title", label: "Title", kind: "text", required: true },
-      {
-        name: "tag",
-        label: "Tag",
-        kind: "text",
-        placeholder: "Typography & layout",
-      },
       { name: "description", label: "Description", kind: "textarea" },
       {
         name: "images",
-        label: "Images",
+        label: "Image",
         kind: "images",
-        max: 4,
-        hint: "4 images. The third is shown wider.",
+        max: 1,
+        hint: "One image, shown on this service's card on the About page. Not shown on the home page.",
         minWidth: 1000,
       },
     ],

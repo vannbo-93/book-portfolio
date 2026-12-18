@@ -234,16 +234,20 @@ export const MediaListField = ({
   minWidth,
 }: MediaListFieldProps) => {
   const full = max !== undefined && value.length >= max;
+  // صورة واحدة فقط (max = 1): لا نصيحة المجلد، وزر بصيغة المفرد، واختيار ملف واحد
+  const single = max === 1;
   return (
     <div>
       <span className={LABEL}>
         {label} {max !== undefined && `(${value.length}/${max})`}
       </span>
       {hint && <p className="mt-1 text-xs text-black/50">{hint}</p>}
-      <p className="mt-1 text-xs text-black/50">
-        Tip: select the whole folder at once (Ctrl+A). Images are added in
-        file-name order (01, 02 … 10).
-      </p>
+      {!single && (
+        <p className="mt-1 text-xs text-black/50">
+          Tip: select the whole folder at once (Ctrl+A). Images are added in
+          file-name order (01, 02 … 10).
+        </p>
+      )}
       {value.length > 0 && (
         <Reorder.Group
           axis="y"
@@ -296,11 +300,17 @@ export const MediaListField = ({
       <div className="mt-3">
         {/* يبقى ظاهرًا حتى عند الامتلاء (معطّلًا)، فتبقى رسالته ظاهرة إن لم تُضف كل الصور */}
         <UploadButton
-          label={full ? `Limit reached (${max})` : "Add images"}
+          label={
+            full
+              ? `Limit reached (${max})`
+              : single
+                ? "Add image"
+                : "Add images"
+          }
           disabled={full}
           folder={folder}
           kind="image"
-          multiple
+          multiple={!single}
           limit={max !== undefined ? max - value.length : undefined}
           pending={pending}
           onUploaded={(media) => onChange([...value, ...media])}

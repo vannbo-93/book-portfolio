@@ -79,7 +79,7 @@ const PageSlide = ({
     wasEntering.current = entering;
   }, [entering]);
 
-  // تغيّر # فقط في نفس الصفحة (مثل /about → /about#services-list)
+  // تغيّر # فقط في نفس الصفحة (مثل /about → /about#work)
   const firstHash = useRef(true);
   useLayoutEffect(() => {
     if (firstHash.current) {

@@ -12,7 +12,6 @@ import { useSiteData } from "../data/siteData";
 const TITLES: Record<string, string> = {
   "/work": "Works",
   "/about": "About",
-  "/services": "Services",
   "/process": "Process",
   "/contact": "Contact",
 };

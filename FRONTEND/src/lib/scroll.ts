@@ -49,10 +49,8 @@ export const scrollToTop = () => {
   else window.scrollTo(0, 0);
 };
 
-// مسارات تفتح صفحة نازلة إلى قسم منها: /services = صفحة ABOUT عند بطاقات الخدمات
-export const SECTION_ROUTES: Record<string, string> = {
-  "/services": "services-list",
-};
+// مسارات تفتح صفحة نازلة إلى قسم منها (المسار → id القسم). لا يوجد حاليًا
+export const SECTION_ROUTES: Record<string, string> = {};
 
 // موضع العنصر في الصفحة حسب مكانه الأصلي، دون حركات التمرير (transform) التي قد تزيحه مؤقتًا
 export const layoutTop = (el: HTMLElement) => {

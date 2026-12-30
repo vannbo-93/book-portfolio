@@ -41,12 +41,6 @@ const PAGES = [
       "Selected book design work by USSAIN: covers, interiors and complete book layouts for authors and brands.",
   },
   {
-    path: "/services",
-    title: `Services — ${BRAND}`,
-    description:
-      "Book design services: cover design, interior layout, journals, planners, workbooks and ebooks, ready for print and digital.",
-  },
-  {
     path: "/process",
     title: `Process — ${BRAND}`,
     description:
@@ -56,7 +50,7 @@ const PAGES = [
     path: "/about",
     title: `About — ${BRAND}`,
     description:
-      "About USSAIN, a book designer creating covers and interiors for authors, coaches and brands.",
+      "Meet Ussain Isawi, an independent editorial designer based in Morocco. Book covers and interiors for nonfiction books, guided journals, planners and workbooks.",
   },
   {
     path: "/contact",

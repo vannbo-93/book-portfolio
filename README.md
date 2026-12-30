@@ -89,7 +89,7 @@ book-portfolio/
 ├── FRONTEND/
 │   ├── scripts/          # prerender.mjs: per-page HTML, sitemap.xml, robots.txt
 │   └── src/
-│       ├── pages/        # Home, Works, Book, About/Services, Contact, Process, 404
+│       ├── pages/        # Home, Works, Book, About, Contact, Process, 404
 │       ├── components/   # Site sections (BookFan, StackReveal, SpreadLightbox…)
 │       ├── admin/        # Dashboard (lazy-loaded, separate from the public bundle)
 │       ├── data/         # siteData.ts (all content from the API), categories, contact options
@@ -193,7 +193,6 @@ The static site needs these **Rewrite** rules (not Redirect), in this order, so 
 |---|---|
 | `/books/:slug` | `/books/:slug/index.html` |
 | `/work` | `/work/index.html` |
-| `/services` | `/services/index.html` |
 | `/process` | `/process/index.html` |
 | `/about` | `/about/index.html` |
 | `/contact` | `/contact/index.html` |

@@ -1,0 +1,422 @@
+/**
+ * صفحة ABOUT (/about): منقولة من التصميم المرجعي About-Ussain.html كما هو.
+ * كل القواعد تحت .about حتى لا تمس بقية الموقع. الناف بار والفوتر هما نفسهما في كل الموقع.
+ * الهامش الجانبي (--pad) يطابق هامش الناف بار (layout.ts: 16px ثم 32px)، فتتطابق الحواف.
+ *
+ * @format
+ */
+
+.about {
+  --pad: 16px;
+  --line: #dedede;
+  font: 500 16px/1.43 var(--font-sans);
+  letter-spacing: -0.015em;
+  color: #0b0b0b;
+  background: #fff;
+  -webkit-font-smoothing: antialiased;
+}
+@media (min-width: 640px) {
+  .about {
+    --pad: 32px;
+  }
+}
+.about a {
+  color: inherit;
+  text-decoration: none;
+}
+.about a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 5px;
+}
+.about img {
+  display: block;
+  width: 100%;
+}
+
+/* الخط الصغير أحادي المسافة: العناوين الصغيرة والتسميات والروابط */
+.about .small,
+.about figcaption,
+.about .link,
+.about .row {
+  font:
+    500 11px/1.21 ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+.about .link {
+  font-weight: 700;
+  display: inline-block;
+  padding: 10px 0;
+}
+.about .link:hover,
+.about figure a:hover figcaption {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.about h1,
+.about h2 {
+  font-weight: 500;
+  letter-spacing: -0.063em;
+  line-height: 0.96;
+  text-transform: uppercase;
+}
+.about h1 {
+  font-size: 6.1vw;
+  margin: 2vw 0 1.65vw -0.045em;
+}
+.about h2 {
+  font-size: clamp(36px, 3.45vw, 76px);
+}
+
+/* ===== 01: الصورة والتعريف ===== */
+.about .hero {
+  background: #090909;
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  min-height: clamp(610px, 100svh, 68vw);
+  padding: 120px var(--pad);
+  display: flex;
+  align-items: center;
+}
+.about .photo {
+  position: absolute;
+  z-index: -2;
+  right: -7.2%;
+  top: 0;
+  height: 100%;
+  width: 96%;
+  overflow: hidden;
+}
+.about .photo img {
+  position: absolute;
+  width: 100%;
+  height: auto;
+  top: 49%;
+  transform: translateY(-26%);
+}
+.about .hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    linear-gradient(
+      90deg,
+      #090909 0%,
+      #090909 12%,
+      rgba(9, 9, 9, 0.91) 30%,
+      rgba(9, 9, 9, 0.55) 48%,
+      transparent 67%
+    ),
+    linear-gradient(0deg, #06060665, transparent 25%);
+}
+.about .bio {
+  max-width: 55%;
+}
+.about .bio p {
+  max-width: 25em;
+  width: 38vw;
+  font-size: clamp(17px, 1.47vw, 28px);
+  line-height: 1.35;
+  letter-spacing: -0.03em;
+  text-wrap: pretty;
+}
+.about .bio .link {
+  margin-top: 24px;
+}
+.about .down {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+/* ===== الأقسام البيضاء ===== */
+.about section:not(.hero) {
+  padding: 5.4vw var(--pad);
+  border-bottom: 1px solid var(--line);
+}
+.about .row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 3.4vw;
+}
+.about .overview {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2vw;
+  align-items: start;
+}
+.about .overview p,
+.about .process p {
+  max-width: 27em;
+  font-size: clamp(15px, 1.22vw, 22px);
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+.about .overview p + p,
+.about .process p + p {
+  margin-top: 1em;
+}
+
+/* 02: الغلاف والصفحة المزدوجة */
+.about .case {
+  display: grid;
+  grid-template-columns: 31fr 69fr;
+  gap: 4px;
+  margin: 4.6vw 0 0;
+}
+.about .panel {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  position: relative;
+}
+.about .case .panel {
+  grid-template-columns: 100%;
+  background: #e7e7e5;
+}
+.about .panel img {
+  box-shadow:
+    0 2px 4px #0002,
+    0 17px 25px -8px #0004;
+  transition: transform 0.5s;
+}
+.about .panel:hover img {
+  transform: translateY(-5px);
+}
+.about .case .cover img {
+  width: 65%;
+}
+.about .case .paper {
+  background: #e0e1e3;
+  aspect-ratio: 1.67;
+}
+.about .paper .sheet {
+  position: relative;
+  width: 72%;
+  overflow: hidden;
+  box-shadow:
+    0 2px 3px #0001,
+    0 12px 25px -6px #0003;
+}
+/* الصورة أعرض قليلًا من الإطار: تُقص الحواف البيضاء الزائدة حول الصفحتين */
+.about .sheet img {
+  width: 111.111%;
+  max-width: none;
+  margin-left: -5.555%;
+  box-shadow: none;
+}
+/* ظل خفيف في منتصف الصفحتين: ثنية الكتاب */
+.about .sheet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 44%,
+    #00000008 48%,
+    #0000001a 49.92%,
+    #0000000f 50.3%,
+    #ffffff35 52%,
+    transparent 55%
+  );
+}
+.about .paper:hover img {
+  transform: none;
+}
+.about figcaption {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 13px;
+  gap: 10px;
+}
+
+/* 03: أعمال مختارة */
+.about .works .row {
+  margin-bottom: 2.7vw;
+}
+.about .works .row .link {
+  padding: 0;
+}
+.about .grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5vw;
+}
+.about .grid .panel {
+  grid-template-rows: 100%;
+  grid-template-columns: 100%;
+  aspect-ratio: 1.04;
+}
+.about .grid img {
+  height: 76%;
+  width: auto;
+  max-width: 85%;
+}
+.about .grid figcaption span:last-child {
+  color: #5a5a5a;
+  text-align: right;
+}
+
+/* 04: العمل معي */
+.about .process .link {
+  margin-top: 1.55vw;
+}
+.about .process h2 {
+  margin-top: 1.6vw;
+}
+
+@media (min-aspect-ratio: 2/1) and (min-width: 1000px) {
+  .about .hero {
+    min-height: 50vw;
+  }
+}
+@media (max-width: 950px) and (min-width: 761px) {
+  .about .photo {
+    width: 112%;
+    right: -13%;
+  }
+  .about .grid figcaption {
+    flex-direction: column;
+    gap: 4px;
+  }
+  .about .grid figcaption span:last-child {
+    text-align: left;
+  }
+}
+
+/* ===== الهاتف ===== */
+@media (max-width: 760px) {
+  .about .hero {
+    min-height: auto;
+    display: block;
+    padding: 0 0 28px;
+    background: #0b0b0b;
+  }
+  .about .photo {
+    position: relative;
+    right: auto;
+    z-index: 0;
+    width: 100%;
+    height: min(107vw, 55svh);
+    min-height: 300px;
+  }
+  .about .photo img {
+    width: 155%;
+    max-width: none;
+    left: -55%;
+    top: 48%;
+    transform: translateY(-28%);
+  }
+  /* تعتيم أعلى الصورة (تحت الناف بار) وأسفلها (يذوب في الخلفية) */
+  .about .photo::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+    background: linear-gradient(
+      #0006,
+      transparent 23%,
+      transparent 65%,
+      #0b0b0b 100%
+    );
+  }
+  .about .hero::after,
+  .about .down {
+    display: none;
+  }
+  .about .bio {
+    position: relative;
+    padding: 0 var(--pad);
+    margin-top: -24px;
+    max-width: none;
+  }
+  .about .bio p {
+    width: auto;
+    font-size: 17px;
+    max-width: 30em;
+  }
+  .about .bio .link {
+    margin-top: 15px;
+  }
+  .about h1 {
+    font-size: 10.6vw;
+    margin: 17px 0 16px -0.04em;
+  }
+  .about h2 {
+    font-size: clamp(31px, 8vw, 46px);
+  }
+  .about section:not(.hero) {
+    padding: 48px var(--pad);
+  }
+  .about .row {
+    margin-bottom: 25px;
+  }
+  .about .overview {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .about .overview p,
+  .about .process p {
+    max-width: 36em;
+    font-size: 16px;
+  }
+  .about .case {
+    grid-template-columns: 1fr;
+    margin-top: 29px;
+  }
+  .about .case .cover {
+    display: none;
+  }
+  .about .case .paper {
+    aspect-ratio: 1.48;
+  }
+  .about .paper .sheet {
+    width: 83%;
+  }
+  .about .grid {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+  .about .grid .panel {
+    aspect-ratio: 1.25;
+  }
+  .about .grid img {
+    height: 80%;
+  }
+  .about .works .row {
+    margin-bottom: 26px;
+  }
+  .about figcaption {
+    margin-top: 10px;
+    font-size: 10px;
+  }
+  .about .process h2 {
+    margin-top: 22px;
+  }
+  .about .process .link {
+    margin-top: 12px;
+  }
+}
+@media (max-width: 365px) {
+  .about .small,
+  .about .row {
+    font-size: 10px;
+  }
+  .about figcaption {
+    font-size: 9px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .about .panel img {
+    transition: none;
+  }
+}

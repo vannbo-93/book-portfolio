@@ -68,7 +68,7 @@ const formatOptions = Object.entries(FORMATS).map(([value, f]) => ({
 export const CONTENT_TYPES: Record<string, ContentType> = {
   covers: {
     title: "Exclusive covers",
-    note: "The moving strip of covers (home and contact pages), the intro screen and the About page. If empty, the books' covers are used.",
+    note: "The intro screen. Covers without a book also join the 3D book on the home page when no covers are chosen for it. If empty, the books' covers are used.",
     folder: "covers",
     fields: [
       {
@@ -138,24 +138,14 @@ export const CONTENT_TYPES: Record<string, ContentType> = {
   },
   services: {
     title: "Services",
-    note: "The services list on the home page (title and description) and the cards on the About page. Also the topics in the contact form.",
+    note: "The services list on the home page. The titles are also the topics in the contact form.",
     folder: "services",
-    // لا حقل tag: لم يعد يظهر في أي مكان من الموقع (ما حُفظ منه قبلًا يبقى في القاعدة ولا يضر).
-    // الصورة تبقى مصفوفة images (كما يحفظها الخادم وتقرؤها صفحة About) لكن بصورة واحدة فقط
+    // لا حقل tag ولا images: لم يعودا يظهران في أي مكان من الموقع (ما حُفظ منهما قبلًا يبقى في القاعدة ولا يضر)
     fields: [
       { name: "title", label: "Title", kind: "text", required: true },
       { name: "description", label: "Description", kind: "textarea" },
-      {
-        name: "images",
-        label: "Image",
-        kind: "images",
-        max: 1,
-        hint: "One image, shown on this service's card on the About page. Not shown on the home page.",
-        minWidth: 1000,
-      },
     ],
     summary: (i) => String(i.title),
-    thumb: (i) => (i.images as Media[])?.[0],
   },
   stats: {
     title: "Numbers",
@@ -181,7 +171,7 @@ export const CONTENT_TYPES: Record<string, ContentType> = {
   },
   experience: {
     title: "Experience",
-    note: "The experience table on the About page. Real roles and places only.",
+    note: "Not shown on the site at the moment: the new About page has no experience table.",
     folder: "misc",
     fields: [
       {

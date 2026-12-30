@@ -1,6 +1,6 @@
 /** @format */
 import { useEffect, type ReactNode } from "react";
-import { Routes, Route, useLocation } from "react-router";
+import { Routes, Route, Navigate, useLocation } from "react-router";
 import { AnimatePresence } from "motion/react";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
@@ -14,7 +14,7 @@ import { trackPageView } from "./lib/track";
 import Home from "./pages/Home";
 import Works from "./pages/Works";
 import Book from "./pages/Book";
-import ServicesPage from "./pages/ServicesPage";
+import About from "./pages/About";
 import ContactPage from "./pages/ContactPage";
 import Process from "./pages/Process";
 import NotFound from "./pages/NotFound";
@@ -70,10 +70,13 @@ const App = () => {
                 </Bounded>
               }
             />
-            {/* صفحة ABOUT (عن المصمم وخدماته): أقسامها تضع الحدود بنفسها (القسم الأول بعرض الشاشة) */}
-            <Route path="/about" element={<ServicesPage />} />
-            {/* /services (زر View all وروابط Services): نفس الصفحة، تبدأ مباشرة من بطاقات الخدمات (SECTION_ROUTES) */}
-            <Route path="/services" element={<ServicesPage />} />
+            {/* صفحة ABOUT (عن المصمم): أقسامها تضع الحدود بنفسها (القسم الأول بعرض الشاشة) */}
+            <Route path="/about" element={<About />} />
+            {/* صفحة Services حُذفت: روابطها القديمة (Google، مواقع أخرى) تنتقل إلى ABOUT */}
+            <Route
+              path="/services"
+              element={<Navigate to="/about" replace />}
+            />
             {/* صفحة التواصل: النموذج وشريط الأغلفة بعرض الشاشة */}
             <Route path="/contact" element={<ContactPage />} />
             {/* صفحة مراحل العمل */}

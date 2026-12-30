@@ -87,9 +87,19 @@ const Navbar = () => {
     };
 
     check();
+    // عند فتح صفحة، يكون فوقها شاشة الدخول أو طبقة الانزلاق (PageSlide)، فيرى الفحص الأول تلك الطبقة لا الصفحة.
+    // ولا يحدث تمرير يعيد الفحص بعدها، فيبقى الناف بار أسود فوق قسم داكن (مثل أعلى صفحة ABOUT).
+    // لذلك نعيد الفحص كل 250ms في أول 4 ثوانٍ بعد فتح الصفحة (فحص خفيف: بضع نقاط فقط)
+    const settle = window.setInterval(schedule, 250);
+    const stopSettle = window.setTimeout(
+      () => window.clearInterval(settle),
+      4000,
+    );
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", schedule);
     return () => {
+      window.clearInterval(settle);
+      window.clearTimeout(stopSettle);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", schedule);
       if (raf) cancelAnimationFrame(raf);

@@ -58,7 +58,7 @@ const Book = () => {
           fetchPriority="high"
           width={book.cover.width}
           height={book.cover.height}
-          className="aspect-[2/3] w-full max-w-md rounded-[4px] object-cover shadow-[0_30px_60px_-20px_rgba(0,0,0,0.35)]"
+          className="h-auto w-full max-w-md rounded-[4px] shadow-[0_30px_60px_-20px_rgba(0,0,0,0.35)]"
         />
 
         <div className="flex flex-col md:sticky md:top-32 md:self-start">
@@ -158,8 +158,10 @@ const Book = () => {
             srcSet={srcSet(next.cover.src, [200, 300])}
             sizes="(min-width: 640px) 112px, 80px"
             alt=""
+            width={next.cover.width}
+            height={next.cover.height}
             loading="lazy"
-            className="aspect-[2/3] w-20 rounded-[3px] object-cover transition-transform duration-500 group-hover:-translate-y-1 sm:w-28"
+            className="h-auto w-20 rounded-[3px] transition-transform duration-500 group-hover:-translate-y-1 sm:w-28"
           />
         </Link>
       )}

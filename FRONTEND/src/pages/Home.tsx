@@ -52,7 +52,7 @@ const fanItems = (
   );
 };
 
-// آخر الأعمال: غلاف كل كتاب بمقاسه الحقيقي (format من لوحة التحكم)، ثم صفحاته المزدوجة (عريضة: landscape)،
+// آخر الأعمال: غلاف كل كتاب بأبعاد صورته، ثم صفحاته المزدوجة،
 // بالتناوب بين الكتب: غلاف الأول، غلاف الثاني...، ثم أول صفحة من كل كتاب... حتى 10 عناصر
 const latestItems = (books: Book[]): LatestItem[] => {
   const perBook = books.map((book) => [
@@ -60,13 +60,15 @@ const latestItems = (books: Book[]): LatestItem[] => {
       src: book.cover.src,
       title: book.title,
       href: `/books/${book.slug}`,
-      format: book.format,
+      width: book.cover.width,
+      height: book.cover.height,
     },
     ...book.spreads.map((s, i) => ({
       src: s.src,
       title: `${book.title} · ${String(i + 1).padStart(2, "0")}`,
       href: `/books/${book.slug}`,
-      format: "landscape" as const,
+      width: s.width,
+      height: s.height,
     })),
   ]);
   const longest = Math.max(0, ...perBook.map((p) => p.length));

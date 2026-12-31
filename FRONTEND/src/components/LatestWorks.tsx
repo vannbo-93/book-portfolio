@@ -10,10 +10,10 @@ import {
 } from "motion/react";
 import { MONO } from "../hooks/useClock";
 import ScrambleText from "./ScrambleText";
-import { FORMATS, type LatestItem } from "../data/formats";
+import type { LatestItem } from "../data/formats";
 import { GRID_WIDTHS, srcSet } from "../lib/image";
 
-// قسم "آخر الأعمال": أغلفة بعرض واحد، وارتفاع كل غلاف حسب نسبة مقاس كتابه الحقيقي،
+// قسم "آخر الأعمال": أغلفة بعرض واحد، وارتفاع كل غلاف حسب أبعاد صورته (دون قص)،
 // واقفة على خط واحد كرف مكتبة،
 // وتحت كل كتاب رقمه يسارًا واسمه يمينًا.
 // عند المرور بالماوس على غلاف:
@@ -102,7 +102,7 @@ const LatestWorks = ({
               aria-label={`${item.title}, view project`}
               title={item.title}
               className="group block [@media(hover:hover)]:cursor-none focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-black">
-              {/* كل الأغلفة بعرض العمود نفسه، والارتفاع وحده حسب نسبة مقاس الكتاب:
+              {/* كل الأغلفة بعرض العمود نفسه، والارتفاع وحده حسب أبعاد الصورة:
                   الأفقي قصير، والمربع متوسط، وكتاب الجيب أطول.
                   الإظلام بـ brightness (لا opacity): الغلاف يغمق بدل أن يبهت نحو الأبيض */}
               <div className="overflow-hidden bg-neutral-900 shadow-[0_8px_20px_-10px_rgba(0,0,0,0.5)] transition-[filter] duration-500 [@media(hover:hover)]:group-has-[a:hover]/grid:brightness-[0.7] [@media(hover:hover)]:group-hover/item:!brightness-100">
@@ -117,7 +117,7 @@ const LatestWorks = ({
                   loading="lazy"
                   decoding="async"
                   style={{
-                    aspectRatio: `${FORMATS[item.format].w} / ${FORMATS[item.format].h}`,
+                    aspectRatio: `${item.width} / ${item.height}`,
                   }}
                   className="w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.05] motion-reduce:transition-none"
                 />

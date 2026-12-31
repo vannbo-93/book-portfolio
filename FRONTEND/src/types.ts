@@ -12,7 +12,7 @@ export interface Book {
   slug: string;
   title: string;
   year: number;
-  // مقاس الكتاب: يحدد شكل غلافه في قسم آخر الأعمال
+  // مقاس الكتاب المختار في لوحة التحكم (معلومة فقط: شكل الغلاف من أبعاد صورته)
   format: FormatKey;
   // نبذة عن المشروع: تظهر تحت "About the project". مصفوفة = عدة فقرات
   description: string | string[];

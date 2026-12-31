@@ -85,7 +85,7 @@ export const CONTENT_TYPES: Record<string, ContentType> = {
         kind: "select",
         options: formatOptions,
         defaultValue: "standard",
-        hint: "Sets the cover shape.",
+        hint: "For your records. The site shows the cover in the shape of its image.",
       },
       {
         name: "bookSlug",

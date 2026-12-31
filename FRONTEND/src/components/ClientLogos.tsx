@@ -30,6 +30,10 @@ interface ClientLogosProps {
 const LOGO = "w-[clamp(8rem,13vw,14rem)]";
 // المسافة بين الشعارات
 const GAP = "gap-4 sm:gap-8";
+// إضافة Dark Reader تجعل الخلفية داكنة ولا تغيّر الصور، والشعارات سوداء شفافة الخلفية فتختفي.
+// الإضافة تضع هاتين العلامتين على <html>، فنعكس لون الشعارات (تصير فاتحة) حين تكون مفعّلة فقط
+const DARK_READER =
+  "[[data-darkreader-mode=dynamic][data-darkreader-scheme=dark]_&]:invert";
 
 // السرعة أثناء مرور الماوس، كنسبة من السرعة العادية (0.15 = 15%). 0 = يتوقف تمامًا
 const HOVER_SPEED = 0.15;
@@ -56,7 +60,7 @@ const Logos = ({ items, hidden }: LogosProps) => (
           loading="lazy"
           decoding="async"
           draggable={false}
-          className="block h-auto w-full select-none"
+          className={`block h-auto w-full select-none ${DARK_READER}`}
         />
       </li>
     ))}

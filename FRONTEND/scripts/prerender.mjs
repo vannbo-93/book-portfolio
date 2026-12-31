@@ -50,7 +50,7 @@ const PAGES = [
     path: "/about",
     title: `About — ${BRAND}`,
     description:
-      "Meet Ussain Isawi, an independent editorial designer based in Morocco. Book covers and interiors for nonfiction books, guided journals, planners and workbooks.",
+      "Meet Ussain Isawi, an independent editorial designer based in Morocco. Book covers and interiors for workbooks, guided journals, planners and nonfiction books.",
   },
   {
     path: "/contact",

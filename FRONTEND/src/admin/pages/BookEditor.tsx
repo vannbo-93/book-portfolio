@@ -184,7 +184,8 @@ const BookForm = ({ book }: { book?: AdminBook }) => {
                 ))}
               </select>
               <span className="mt-1 block text-xs text-black/50">
-                Sets the cover shape in “Latest works”.
+                For your records. The site shows the cover in the shape of its
+                image.
               </span>
             </label>
             {text("client", "Client")}

@@ -71,11 +71,14 @@ const Works = () => {
         </nav>
       )}
 
-      {/* شبكة: عمودان على الهاتف، ثلاثة على الشاشات المتوسطة، أربعة على الكبيرة */}
+      {/* شبكة: عمودان على الهاتف، ثلاثة على الشاشات المتوسطة، أربعة على الكبيرة.
+          كل غلاف بنسبة صورته الحقيقية دون قص: عرض واحد وارتفاع مختلف، واقفة على خط واحد كرف مكتبة.
+          كل كتاب يأخذ صفين (subgrid): صف للغلاف وصف للعنوان، فيبقى الخط مستقيمًا حتى إن نزل عنوان إلى سطرين */}
       <ul className="grid list-none grid-cols-2 gap-x-4 gap-y-12 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4 lg:gap-x-8 lg:gap-y-16">
         {shown.map((book, i) => (
           <motion.li
             key={book.slug}
+            className="row-span-2 grid grid-cols-1 grid-rows-subgrid gap-y-3"
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "0px 0px -10% 0px" }}
@@ -86,8 +89,8 @@ const Works = () => {
             }}>
             <Link
               to={`/books/${book.slug}`}
-              className="group block focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-black">
-              <div className="overflow-hidden rounded-[4px] bg-neutral-200">
+              className="group row-span-2 grid grid-cols-1 grid-rows-subgrid gap-y-3 focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-black">
+              <div className="self-end overflow-hidden rounded-[4px] bg-neutral-200">
                 <img
                   src={book.cover.src}
                   // 2 أعمدة على الهاتف، 3 على المتوسطة، 4 على الكبيرة
@@ -98,14 +101,14 @@ const Works = () => {
                   height={book.cover.height}
                   loading={i < 3 ? "eager" : "lazy"}
                   decoding="async"
-                  className="aspect-[2/3] w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04] motion-reduce:transition-none"
+                  className="h-auto w-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04] motion-reduce:transition-none"
                 />
               </div>
               {/* رقم الكتاب، العنوان، السنة: في سطر واحد كما في الناف بار */}
               <div
-                className={`${MONO} mt-3 grid grid-cols-[2.5rem_1fr_auto] gap-2`}>
+                className={`${MONO} grid content-start grid-cols-[1.5rem_minmax(0,1fr)_auto] gap-1.5 sm:grid-cols-[2.5rem_minmax(0,1fr)_auto] sm:gap-2`}>
                 <span className="text-black/40">{pad(i + 1)}</span>
-                <span className="underline-offset-[3px] group-hover:underline">
+                <span className="wrap-anywhere underline-offset-[3px] group-hover:underline">
                   {book.title}
                 </span>
                 <span className="text-black/40">{book.year}</span>

@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { BRAND } from "../data/site";
 import { useSiteData } from "../data/siteData";
-import { FORMATS } from "../data/formats";
 import { startScroll, stopScroll } from "../lib/scroll";
 import { resized } from "../lib/image";
 
@@ -56,7 +55,7 @@ const EASE = [0.45, 0, 0.55, 1] as const;
 const STRIP_IN = 0.3;
 const STRIP_LOOP = 1.4;
 
-// الأغلفة الصغيرة: نفس الارتفاع، والعرض حسب مقاس كل كتاب. القائمة مكررة مرتين
+// الأغلفة الصغيرة: نفس الارتفاع، والعرض حسب أبعاد صورة كل غلاف. القائمة مكررة مرتين
 // والشريط يتحرك نصف طوله ثم يعود، فتبدو حركة متصلة بلا نهاية
 const CoverStrip = ({ reduce }: { reduce: boolean }) => {
   const COVERS = useSiteData().covers;
@@ -69,7 +68,7 @@ const CoverStrip = ({ reduce }: { reduce: boolean }) => {
         alt=""
         draggable={false}
         style={{
-          aspectRatio: `${FORMATS[c.format].w} / ${FORMATS[c.format].h}`,
+          aspectRatio: `${c.width} / ${c.height}`,
         }}
         className="h-14 w-auto shrink-0 object-cover sm:h-16"
       />

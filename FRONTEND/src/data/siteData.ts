@@ -74,7 +74,6 @@ interface ApiContent {
   covers: {
     title: string;
     image: ApiMedia;
-    format?: FormatKey;
     bookSlug?: string;
   }[];
   testimonials: {
@@ -143,20 +142,22 @@ const toBook = (b: ApiBook): Book | null =>
       }
     : null;
 
-// إن لم تُضف أغلفة حصرية بعد: أغلفة الكتب وصفحاتها المزدوجة (المزدوجة عريضة، فمقاسها landscape)
+// إن لم تُضف أغلفة حصرية بعد: أغلفة الكتب وصفحاتها المزدوجة
 const coversFromBooks = (books: Book[]): LatestItem[] =>
   books.flatMap((book) => [
     {
       src: book.cover.src,
       title: book.title,
       href: `/books/${book.slug}`,
-      format: book.format,
+      width: book.cover.width,
+      height: book.cover.height,
     },
     ...book.spreads.map((s, i) => ({
       src: s.src,
       title: `${book.title} · ${String(i + 1).padStart(2, "0")}`,
       href: `/books/${book.slug}`,
-      format: "landscape" as const,
+      width: s.width,
+      height: s.height,
     })),
   ]);
 
@@ -183,7 +184,8 @@ export const loadSiteData = async (): Promise<SiteData> => {
         src: sized(c.image.url, 900),
         title: c.title,
         href: coverHref(c.bookSlug),
-        format: c.format ?? "standard",
+        width: c.image.width,
+        height: c.image.height,
       }))
     : coversFromBooks(books);
 

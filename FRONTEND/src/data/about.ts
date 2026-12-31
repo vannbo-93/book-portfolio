@@ -6,7 +6,7 @@
 export const ABOUT_HERO = {
   eyebrow: ["About", "Independent editorial designer"],
   title: "I’m Ussain Isawi.",
-  text: "I design covers and interiors for nonfiction books, guided journals, planners and workbooks. I’m based in Morocco and work directly with authors and publishers worldwide.",
+  text: "I design covers and interiors for workbooks, guided journals, planners and nonfiction books. I’m based in Morocco and have delivered more than 100 projects for authors, coaches and publishers worldwide.",
   workLink: "[ View selected work ↓ ]",
   scrollLink: "[ Scroll down ]",
   photo: {
@@ -23,8 +23,9 @@ export const ABOUT_APPROACH = {
   // كل عنصر سطر في العنوان
   title: ["What belongs on", "the same spread?"],
   paragraphs: [
-    "When I’m designing a journal, I like to imagine someone sitting down with a pen. What will they need to see while they’re writing?",
+    "Before I design a journal page, I picture someone sitting down with a pen. What do they need to see while they write?",
     "For Rutter Journal, I put the week’s three priorities and schedule on the left, with space for daily notes on the right. By Friday, you can still see what you set out to do on Monday without turning a page.",
+    "I ask the same question of every book, whether it runs 8 pages or 550.",
   ],
   href: "/books/r-u-t-t-e-r-j-o-u-r-n-a-l-cover",
   caption: ["Rutter Journal", "pp. 16–17"],
@@ -85,8 +86,8 @@ export const ABOUT_PROCESS = {
   title: ["Send me a few", "pages to start."],
   paragraphs: [
     "A chapter, a week of prompts or one complete exercise is enough for me to get a feel for your project. Tell me who it’s for and how you plan to publish it.",
-    "I’ll design a few sample spreads first so you can see how your words fit on the page. Once we agree on the direction, I’ll lay out the full book and prepare the files for print or digital release.",
-    "I’ve worked with Amazon KDP since 2019. If you’re using a different printer, send me their specs and I’ll work from those.",
+    "I’ll design a few sample spreads first so you can see how your words fit on the page. Once we agree on the direction, I’ll lay out the full book and prepare the files for print or digital release. If I spot a problem along the way, I’ll tell you and suggest a fix.",
+    "I’ve been preparing books for Amazon KDP since 2019, and I also work with IngramSpark and offset printers. If yours is different, send me their specs and I’ll work from those. Most of my clients come back for their next book.",
   ],
   linkLabel: "[ Tell me about your project ↗ ]",
   href: "/contact",
